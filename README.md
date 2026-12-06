@@ -162,6 +162,28 @@ once it has printed, ANOTHER low in days 8–28 is 53.3% — a coin flip.
 
 ![Вероятность нового минимума при закрытии недели в нижней трети, по условиям](charts/knife_probabilities.png)
 
+Часовой нож мгновенно не определяется (`scripts/hourly_knife.py`,
+Binance hourly 2017–2026, ворота по предыдущему завершённому дню,
+первое срабатывание на 28 дней). Час закрылся в нижней трети своего
+диапазона внутри ворот: новый минимум ниже минимума этого часа за
+28 дней в 98.0% случаев — но это артефакт определения. Минимум одного
+часа — тривиальная планка, база без сигнала (любой час в воротах)
+даёт 97.1%. Недельный нож силён тем, что пробивает минимум целой
+недели. На честной планке — ниже минимума предыдущих 28 дней —
+часовой нож даёт 42.2% против базы 45.1%, то есть хуже случайного часа
+в воротах. Стрики 2–3 часа и loc<0.2 — то же или хуже. Шесть часов
+подряд: 73.3% ниже минимума пред. 28д, но n=15 эпизодов за 9 лет.
+Закрытие ниже минимума предыдущих 24 часов добавляет ~5 п.п. к базе.
+Мгновенного детектора ножа нет, ждать пятницу надо по-прежнему.
+
+| Гипотеза: час в воротах → ждём новый минимум за 28д | Confidence: ниже минимума часа | Ниже минимума пред. 28д | n | Медианный результат +30д | Пропущенный рост |
+|---|---|---|---|---|---|
+| Час закрылся в нижней трети диапазона (loc<0.33) | 98.0% (100/102) | 42.2% (43/102) | 102 | +1.9% | +9.4% |
+| 3 таких часа подряд | 100.0% (92/92) | 43.5% (40/92) | 92 | +2.4% | +8.2% |
+| 6 таких часов подряд | 100.0% (15/15) | 73.3% (11/15) | 15 | +1.8% | +2.6% |
+| loc<0.33 и закрытие ниже минимума пред. 24ч | 100.0% (88/88) | 50.0% (44/88) | 88 | +1.5% | +9.3% |
+| База: любой час в воротах, без сигнала | 97.1% (99/102) | 45.1% (46/102) | 102 | +1.8% | +8.3% |
+
 Signal bar used throughout: ≥75% success, n≥20, checked on holdout.
 Only the knife detector clears it.
 
@@ -205,6 +227,7 @@ python3 scripts/knife.py --csv data/knife_weeks.csv
 python3 scripts/knife_conditions.py   # knife rate by depth/duration/zone/early low
 python3 scripts/knife_chart.py        # knife probability table + chart (matplotlib)
 python3 scripts/daily_turn.py         # daily-candle turn rules vs weekly
+python3 scripts/hourly_knife.py       # hourly knife vs weekly knife
 python3 scripts/allocation.py --csv data/allocation_episodes.csv --sweep --cost-basis
 python3 scripts/depth_sweep.py        # entry-depth table + 2 charts
 python3 scripts/latency.py
@@ -223,6 +246,9 @@ python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
 - `knife.py` — weak weekly close vs new low; run-length and drawdown-depth
   splits; loc>0.67 control. Bitstamp BTC/USD from 2014, Binance BTCUSDT
   from 2017.
+- `hourly_knife.py` — hourly loc<0.33 in the gate (streaks, loc<0.2,
+  close below prior-24h low) vs new low in 28d, with gate-hour base
+  rate; Binance hourly 2017–2026. Verdict: noise, no instant detector.
 - `allocation.py` — ladder of limit levels vs weekly DCA vs lump sum.
   Episode = first close ≤62% of trailing 364-day max (`--anchor`),
   total `--total` (default 100000, article example size). `--cost-basis`
