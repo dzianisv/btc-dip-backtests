@@ -20,13 +20,25 @@ def _get_json(url):
         return json.load(r)
 
 
-def _cached(name, loader):
+def _cached(name, loader, ttl_hours=24):
+    """Cache with TTL: refetch when older than ttl_hours so reruns do not
+    silently reuse frozen data (audit Dec 7 2026). On fetch failure fall
+    back to the stale cache rather than crashing."""
+    import time
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, name)
-    if os.path.exists(path):
+    fresh = (os.path.exists(path)
+             and time.time() - os.path.getmtime(path) < ttl_hours * 3600)
+    if fresh:
         with open(path) as f:
             return json.load(f)
-    data = loader()
+    try:
+        data = loader()
+    except Exception:
+        if os.path.exists(path):
+            with open(path) as f:
+                return json.load(f)
+        raise
     with open(path, "w") as f:
         json.dump(data, f)
     return data

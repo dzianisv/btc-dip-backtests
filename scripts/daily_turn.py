@@ -41,11 +41,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import CACHE, gate_flags, weekly_bars, _get_json
 
 
+def _cache_fresh(path, ttl_hours=24):
+    import time
+    return (os.path.exists(path)
+            and time.time() - os.path.getmtime(path) < ttl_hours * 3600)
+
+
 def load_ohlc(source):
     """(date, open, high, low, close) list; raw cache keeps the open."""
     if source == "binance":
         path = os.path.join(CACHE, "binance_daily.json")
-        if not os.path.exists(path):
+        if not _cache_fresh(path):
             rows, start = [], 1501545600000
             while True:
                 batch = _get_json(
@@ -66,7 +72,7 @@ def load_ohlc(source):
                for r in rows]
     else:
         path = os.path.join(CACHE, "bitstamp_daily.json")
-        if not os.path.exists(path):
+        if not _cache_fresh(path):
             rows, start = [], 1410912000
             while True:
                 d = _get_json("https://www.bitstamp.net/api/v2/ohlc/btcusd/"
