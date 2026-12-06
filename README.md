@@ -130,8 +130,51 @@ independent long runs. The solid statistic is the first week:
 
 ![Knife new-low rate by run length](charts/knife_run_length.png)
 
+Knife probability by condition (`scripts/knife_conditions.py`,
+`scripts/knife_chart.py`; Binance 2017–2026 first-knife weeks).
+Depth, duration and cheapness barely move the rate. What moves it:
+whether the predicted low already printed. 87.4% is "a new low
+within 28 days", and in 60 of 87 cases it prints in the first week;
+once it has printed, ANOTHER low in days 8–28 is 53.3% — a coin flip.
+
+| Условие | Вероятность нового минимума | n | Медиана +30д |
+|---|---|---|---|
+| **Без условий** |  |  |  |
+| Первая неделя ножа, Binance | 87.4% (76/87) | 87 | +1.9% |
+| Первая неделя ножа, Bitstamp | 83.9% (94/112) | 112 | +2.6% |
+| **Какая неделя ножа подряд** |  |  |  |
+| 2-я неделя серии | 83.3% (20/24) | 24 | +2.6% |
+| 3-я неделя серии | 77.8% (7/9) | 9 | −11.8% |
+| 4-я неделя серии | 100.0% (2/2) | 2 | −9.7% |
+| 5-я и дальше (один эпизод 2022) | 85.7% (6/7) | 7 | −26.5% |
+| **Глубина падения от пика 364д** |  |  |  |
+| −10…−30% | 87.5% (35/40) | 40 | +1.8% |
+| −30…−50% | 87.0% (20/23) | 23 | +4.7% |
+| Глубже −50% | 87.5% (21/24) | 24 | +2.0% |
+| **Длительность и дешевизна** |  |  |  |
+| Падение идёт 6+ недель | 86.0% (49/57) | 57 | +1.9% |
+| Биткоин дешёвый, зона ≥2/4 | 77.8% (7/9) | 9 | +7.3% |
+| Цена ниже стоимости LTH | 75.0% (6/8) | 8 | +8.9% |
+| **Минимум уже напечатался** |  |  |  |
+| Ещё один минимум, дни 8–28 | 53.3% (32/60) | 60 | +2.0% |
+| Ещё один минимум, дни 8–56 | 62.7% (37/59) | 59 | +2.1% |
+| Глубина <−45% и минимум был, дни 8–28 | 60.9% (14/23) | 23 | +2.2% |
+
+![Вероятность нового минимума при закрытии недели в нижней трети, по условиям](charts/knife_probabilities.png)
+
 Signal bar used throughout: ≥75% success, n≥20, checked on holdout.
 Only the knife detector clears it.
+
+## Daily candles do not determine the turn earlier (`scripts/daily_turn.py`)
+
+Binance daily 2017–2026, inside a fall, outcome = no new low in 28d
+and higher close at +30d. Daily loc>0.67 after a knife day: 37.9%
+(33/87), missed +7.4%. Two such days: 43.5% (30/69). Two green days
+after a new low: 33.3% (14/42). Close above prior day high: 38.6%
+(17/44). Bullish engulfing: 43.9% (29/66). All daily rules 33–45%,
+worse than a coin flip. Weekly loc>0.67 without the value-zone
+filter is the same 44.9% (22/49): the weekly edge is the value-zone
+filter on n=11, not the timeframe.
 
 ## RSI / MACD as entry filters (`scripts/rsi_macd.py`)
 
@@ -159,6 +202,9 @@ half the fires.
 
 ```bash
 python3 scripts/knife.py --csv data/knife_weeks.csv
+python3 scripts/knife_conditions.py   # knife rate by depth/duration/zone/early low
+python3 scripts/knife_chart.py        # knife probability table + chart (matplotlib)
+python3 scripts/daily_turn.py         # daily-candle turn rules vs weekly
 python3 scripts/allocation.py --csv data/allocation_episodes.csv --sweep --cost-basis
 python3 scripts/depth_sweep.py        # entry-depth table + 2 charts
 python3 scripts/latency.py
