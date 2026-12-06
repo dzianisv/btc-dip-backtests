@@ -19,7 +19,7 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 | Толпа в лонгах 48 часов платит extra сверх стандартной ставки фандинга → не покупаем → покупатели исчерпаны, цена через месяц не выше | 37.5% (15/40) при базовой частоте 55.2% | — (не вход) | Переполненные лонги — исчерпание, а не начало роста |
 | В США 24 часа платят дороже, чем на Binance → американские деньги пришли, покупаем → разворот за 72 часа без нового минимума | 46.0% (133/289); только внутри падений 59% (n=41) | +11.9% (n=289) | Маркирует пришедшего покупателя, не конец падения. Не триггер входа |
 | Покупок за час в 2 раза больше среднего за сутки и час закрылся вверх → покупаем → разворот за 72 часа без нового минимума | 42.7% (n=2 327); 2 часа подряд 47.9% (221/461) | — | Преимущества нет |
-| Фильтровать вход по RSI или MACD → покупаем только при подтверждении индикатора | Не улучшает ни одну комбинацию; к пересечению MACD медианно 75% движения от минимума уже прошло | ~75% движения | Закрыто |
+| Фильтровать вход по RSI или MACD → покупаем, только если индикатор подтверждает | Фандинг-кросс + RSI<30: 62.5% (5/8) против 72.5% без фильтра; премия Coinbase + RSI>50: 45.9% (79/172) против 46.0%; фандинг-кросс + MACD выше сигнальной: 81.0% (47/58), но после 2023 только 70.6% (24/34) против 67.8% без фильтра | К пересечению MACD в падении медианно 72% движения от минимума уже прошло (n=661) | RSI-фильтр вредит. MACD после 2023 почти ничего не добавляет. Как триггер закрыто |
 
 Способы входа. Аллокация: медиана через 180 дней, $100 000, невложенный кэш посчитан. Ожидание аптренда измерено отдельно: 74 эпизода ножа, доходность к концу эпизода +90 дней.
 
@@ -61,6 +61,7 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 | Funding above baseline, 48h streak → higher in 30d | 37.5% (base rate 55.2%) | 40 |
 | Coinbase premium >0 for 24h → strict reversal B 72h (no new 72h low, close up) | 46.0% | 289 |
 | Volume spike 2×, 2 consecutive hours → strict reversal B 72h | 47.9% | 461 |
+| Funding cross + RSI<30 / + MACD hist>0 → higher in 30d | 62.5% / 81.0% (holdout 70.6%) vs 72.5% unfiltered | 8 / 58 |
 | Cost-basis ladder STH/realized/LTH, value at +180d (median) | **+6.3%** ($106,285 of $100k, 100% deployed) | 10 episodes |
 | Ladder step −12.5% ×5, value at +180d (median, incl. cash) | **+3.8%** ($103,781, $60k deployed) | 10 episodes |
 | DCA 10 weeks, same | −13.2% | 10 episodes |
@@ -125,6 +126,28 @@ independent long runs. The solid statistic is the first week:
 Signal bar used throughout: ≥75% success, n≥20, checked on holdout.
 Only the knife detector clears it.
 
+## RSI / MACD as entry filters (`scripts/rsi_macd.py`)
+
+Daily RSI(14) / MACD(12,26,9) on Binance closes, value from the last
+completed day at each hourly signal.
+
+| Rule | Result | n |
+|---|---|---|
+| Funding capitulation cross → higher in 30d | 72.5% (79/109), median +4.5% | 109 |
+| Cross + RSI < 30 | 62.5% (5/8), median +1.1% | 8 |
+| Cross + RSI < 35 | 66.7% (10/15), median +2.7% | 15 |
+| Cross + MACD histogram > 0 | 81.0% (47/58); holdout ≥2023: 70.6% (24/34) vs 67.8% (40/59) unfiltered | 58 |
+| Cross + MACD histogram rising | 68.3% (43/63) | 63 |
+| Coinbase premium 24h → strict reversal B 72h | 46.0% (133/289) | 289 |
+| Premium 24h + RSI < 30 / RSI > 50 | 50.0% (4/8) / 45.9% (79/172) | 8 / 172 |
+| RSI(14) first day < 30 → higher in 30d | 51.4% (18/35); holdout 45.5% (5/11) | 35 |
+| Hourly MACD cross in a dip: share of low→+72h move already gone | median 72% (p25 41%, p75 119%) | 661 |
+
+Median daily RSI at the funding cross is already 46.6 — demanding
+RSI < 30 selects the fires still falling. The MACD>signal filter's
+edge is pre-2023 (95.8%, 23/24); on holdout it adds ~3pp and cuts
+half the fires.
+
 ## Scripts
 
 ```bash
@@ -136,6 +159,7 @@ python3 scripts/signal_latency.py --chart charts/signal_latency.png
 python3 scripts/interest.py            # --source binance for 2017+ variant
 python3 scripts/funding.py
 python3 scripts/premium_volume.py      # --start-year to shorten the window
+python3 scripts/rsi_macd.py            # RSI/MACD filters + MACD latency
 python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
 ```
 
