@@ -40,12 +40,20 @@ cash counted):
 | −50% | 8 | +18.8% | +19.1% | +6.2% | +7.4% |
 | −55% | 6 | +15.9% | +21.0% | +19.9% | +19.4% |
 | −60% | 6 | +27.9% | +18.7% | +7.1% | +27.5% |
+| −65% | 4 | −12.6% | −19.3% | +0.1% | −3.0% |
+| −70% | 2 | +18.0% | +45.0% | +45.6% | +28.7% |
+| −75% | 2 | +76.3% | +89.1% | +39.0% | +77.3% |
+| −80% | 1 | +115.3% | +119.5% | +52.3% | +115.3% |
 
 At −20..−25% the methods tie. At −30..−45% ladder / cost-basis
 levels lead, lump and DCA are underwater. At −50% and deeper lump
 and DCA 5w take over and the ladder lags, because its edge was
 unspent cash and deep down the cash just sits idle. Rule: ladder
-early, fast deployment deep. Deep-end cells are n=6–8.
+early, fast deployment deep. Deeper still: at −65% the median is
+still negative (bear markets continued, n=4); at −70..−80% gains
+are huge but n=1–2 (2018 and 2022 bottoms), and the ladder lags
+badly there (+52% vs +120% at −80%) because cash sits idle.
+Deep-end cells are n=1–8.
 
 ![Median +180d by entry depth](charts/depth_vs_method.png)
 
@@ -75,7 +83,7 @@ python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
   total `--total` (default 100000, article example size). `--cost-basis`
   adds STH/realized/LTH and MVRV-band ladders (CoinMetrics + Bitview).
 - `depth_sweep.py` — same allocation test swept over entry depth
-  (−20%..−60% from 364-day peak): table, `depth_vs_method.png`,
+  (−20%..−80% from 364-day peak): table, `depth_vs_method.png`,
   and net-worth median curves for the −50% anchor
   (`networth_history_minus50.png`). Needs matplotlib for charts.
 - `latency.py` — how much of the bounce a loc>0.67 turn signal misses;
@@ -107,8 +115,8 @@ Bitview. Every request sends a non-default User-Agent; bare urllib UA is
 
 ## Caveats
 
-- Allocation episodes: n=10 at the −38% anchor, n=6–8 at deep
-  anchors (−50% and below). Interest signals: n=11–23 depending on venue
+- Allocation episodes: n=10 at the −38% anchor, n=1–8 at deep
+  anchors (−50% and below; n=1 at −80%). Interest signals: n=11–23 depending on venue
   and zone construction. Knife run-length cells beyond k=2: n=2–11.
 - No fees, spread, or slippage anywhere.
 - UTC daily closes differ from any single venue's close; loc near the 0.33

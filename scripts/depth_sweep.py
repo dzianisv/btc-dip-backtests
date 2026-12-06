@@ -3,15 +3,18 @@
 
 Same allocation test as allocation.py, but the episode start anchor is
 swept: first close <= anchor * trailing 364-day max close, anchor from
-0.80 (-20% from peak) to 0.40 (-60%). For each depth, median value at
+0.80 (-20% from peak) to 0.20 (-80%). For each depth, median value at
 +180d (unspent cash counted at par) for: lump sum, DCA 5 weeks,
 ladder step -12.5% x5 flat, cost-basis ladder (STH/realized/LTH).
 
 Finding (Dec 2026 run, $100,000 example): at -20..-25% the methods tie;
 at -30..-45% ladder / cost-basis levels lead and lump/DCA are
 underwater; at -50% and deeper lump and DCA 5w take over (~+19% at
--50%) and the ladder lags because cash stays idle. Episodes at the
-deep end: n=6-8, treat as indicative.
+-50%) and the ladder lags because cash stays idle. Deeper still:
+at -65% the median is still negative (bear markets continued, n=4);
+at -70..-80% gains are huge but n=1-2 (2018 and 2022 bottoms), and
+the ladder lags badly (+52% vs +120% at -80%) because cash sits idle.
+Episodes at the deep end: n=1-8, treat as indicative.
 
 Also draws net-worth median curves for the -50% anchor (8 episodes,
 DCA 5w highlighted as the winner at that depth).
@@ -29,7 +32,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import binance_daily
 from allocation import episodes, ladder, dca, score
 
-ANCHORS = [0.80, 0.75, 0.70, 0.65, 0.62, 0.60, 0.55, 0.50, 0.45, 0.40]
+ANCHORS = [0.80, 0.75, 0.70, 0.65, 0.62, 0.60, 0.55, 0.50, 0.45, 0.40,
+           0.35, 0.30, 0.25, 0.20]
 
 
 def sweep(days, total):
@@ -77,7 +81,7 @@ def chart_depth(rows, out, today_fall):
                     xytext=(0, -34), textcoords="offset points",
                     ha="center", fontsize=10, color="#555555")
     ax.set_xlabel("На сколько биткоин уже упал от годового пика "
-                  "в момент старта, %", fontsize=12)
+                  "в момент старта, %", fontsize=12, labelpad=32)
     ax.set_ylabel("Медианный результат через 180 дней, %", fontsize=12)
     ax.set_title("Как вкладывать 100 000 в зависимости от глубины падения\n"
                  "(эпизоды с 2017 года, медиана, кэш посчитан)", fontsize=14)
