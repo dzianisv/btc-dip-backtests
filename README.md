@@ -9,7 +9,7 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 
 ## TLDR: гипотезы, confidence, вход
 
-Одна таблица, у каждой строки одни и те же метрики. Confidence — % случаев, где исход совпал с гипотезой; для способов входа гипотеза — «через 180 дней в плюсе», confidence — доля эпизодов, закончившихся в плюсе (стоимость с учётом невложенного кэша, $100 000). n — число случаев или эпизодов. Медианный результат — медиана изменения цены в окне строки; для способов входа — медиана изменения стоимости. Пропущенный рост — медиана входа относительно минимума закрытия за 28 дней до сигнала (Binance, дневные закрытия): сколько отскока уже случилось, пока сигнал подтверждался; для способов входа — средняя цена входа относительно минимума эпизода и вложенная доля суммы. Таблица целиком печатается скриптом `scripts/tldr_table.py`.
+Одна таблица, у каждой строки одни и те же метрики. Confidence — % случаев, где исход совпал с гипотезой; для способов входа гипотеза — «через 180 дней в плюсе», confidence — доля эпизодов, закончившихся в плюсе (стоимость с учётом невложенного кэша, $100 000). n — число случаев или эпизодов. Медианный результат — медиана изменения цены в окне строки; для способов входа — медиана изменения стоимости. Пропущенный рост — медиана входа относительно минимума закрытия за 28 дней до сигнала (Binance, дневные закрытия): сколько отскока уже случилось, пока сигнал подтверждался; для способов входа — средняя цена входа относительно минимума эпизода и вложенная доля суммы. Таблица печатается скриптами `scripts/tldr_table.py` (сигналы, фильтры, способы входа) и `scripts/combos.py` (строки комбинаций).
 
 | Гипотеза: что происходит → что делаем → чего ждём | Confidence, % случаев исход как ожидалось | n | Медианный результат | Пропущенный рост |
 |---|---:|---:|---:|---|
@@ -28,13 +28,16 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 | В США 24 часа платят дороже, чем на Binance, и RSI < 30 → покупаем → разворот за 72 часа без нового минимума | 50.0% (4/8) | 8 | +1.3% за 72ч | +4.6% (n=8) |
 | В США 24 часа платят дороже, чем на Binance, и RSI > 50 → покупаем → разворот за 72 часа без нового минимума | 45.9% (79/172) | 172 | +0.0% за 72ч | +19.0% (n=172) |
 | RSI(14) первый день ниже 30 → покупаем по перепроданности → цена выше через месяц | 51.4% (18/35) | 35 | +0.4% за 30д | +0.0% (n=35) |
-| MACD пересёк сигнальную линию вверх в падении → покупаем по пересечению → цена выше через 72 часа | 65.8% (435/661) | 661 | +1.3% за 72ч | 72% движения от минимума уже прошло |
+| MACD пересёк сигнальную линию вверх в падении → покупаем по пересечению → цена выше через 72 часа | 65.7% (646/983) | 983 | +1.4% за 72ч | 71% движения от минимума уже прошло |
 | Покупок за час вдвое больше среднего и RSI > 50 → покупаем → нет нового минимума за 28 дней и цена выше через месяц | 50.0% (33/66) | 66 | +1.6% за 30д | +14.3% (n=66) |
 | Покупок за час вдвое больше среднего и RSI < 35 → покупаем → нет нового минимума за 28 дней и цена выше через месяц | 24.2% (8/33) | 33 | +1.9% за 30д | +0.2% (n=33) |
 | Покупок за час вдвое больше среднего и день закрылся в верхней трети → покупаем на закрытии дня → нет нового минимума за 28 дней и цена выше через месяц | 39.3% (35/89) | 89 | +0.7% за 30д | +8.7% (n=89) |
 | День закрылся в верхней трети и RSI > 50 → покупаем → нет нового минимума за 28 дней и цена выше через месяц | 53.3% (32/60) | 60 | +3.0% за 30д | +14.2% (n=60) |
 | День закрылся в верхней трети и RSI < 35 → покупаем → нет нового минимума за 28 дней и цена выше через месяц | 13.6% (3/22) | 22 | −0.5% за 30д | +0.6% (n=22) |
 | Всплеск объёма и пересечение фандинга в пределах 48 часов → покупаем → нет нового минимума за 28 дней и цена выше через месяц | 50.0% (15/30) | 30 | +2.5% за 30д | +7.0% (n=30) |
+| Всплеск объёма и долгосрочные держатели продают в убыток (LTH SOPR < 1) → покупаем → нет нового минимума за 28 дней и цена выше через месяц | 51.3% (20/39); после 2023 53.8% (7/13) | 39 | +4.3% за 30д | +5.2% (n=39) |
+| RSI > 50, всплеск объёма и стоимость краткосрочных держателей выше долгосрочных → покупаем → нет нового минимума за 28 дней и цена выше через месяц | 58.3% (21/36) Binance; 60.0% (21/35) Bitstamp | 36; 35 | +6.0% за 30д | +17.6% (n=36) |
+| Цена впервые ушла ниже стоимости долгосрочных держателей → покупаем по капитуляции → нет нового минимума за 28 дней и цена выше через месяц | 20.0% (1/5) Binance; 16.7% (1/6) Bitstamp | 5; 6 | −7.1% за 30д | +0.0% (n=5) |
 | **Способы входа** |  |  |  |  |
 | Ждём, пока неделя закроется в верхней трети после ножа, и покупаем тогда → входим после подтверждения разворота → эпизод заканчивается в плюсе | 47.9% (35/73) | 73 | −2.9% к концу эпизода +90д | вход +12.0% к минимуму эпизода; вложено 100% суммы |
 | Ставим лестницу лимитов с шагом −12.5% × 5 при старте на −38% от годового пика → покупаем частями на уровнях ниже → через 180 дней в плюсе | 50.0% (5/10) | 10 | +3.8% за 180д | средняя цена входа +20.2% к минимуму эпизода; вложено 60% суммы |
@@ -234,6 +237,25 @@ observed p<0.05 count 19 vs 39 expected by chance. Good signal set
 ingredient is high daily taker-buy volume with momentum already
 underway, missed growth +11% to +25% — late entry, overfit shape.
 
+LTH combinations (`scripts/lth_combos.py`, round 24): 6 base signals
+(daily loc>0.67, volume spike, funding cross, weekly interest,
+RSI>50+volume, knife early-low) x 9 LTH features (price vs LTH
+realized <0.9/1.0/1.1, LTH supply 30d rising/falling, LTH SOPR 1w <1,
+STH>LTH realized, STH/LTH>1.2, price<realized; Bitview + CoinMetrics).
+No Binance combo clears >=60% with n>=20 and holdout >=55% (0/54).
+Bitstamp's one borderline row, RSI>50+volume+STH>LTH 60.0% (21/35),
+is 58.3% (21/36) on Binance, STH>LTH retains 36/41 base fires
+(near-always true in a fall), missed +17.6%, median +90d -7.6% —
+the r23 momentum combo, not an LTH effect. LTH alone times nothing:
+first cross below LTH cost 20.0% (1/5), below realized 16.7% (1/6),
+first LTH SOPR<1 35.0% (7/20), LTH supply turning rising 40.7%
+(11/27). Price<LTH-cost filters show large +90d medians (+24..+31%)
+on n=7-14 with holdout n=0-1 — no 2023+ episode traded below LTH
+cost until Dec 2026, untested in the current regime. Best real-n
+lift: volume + LTH SOPR<1 51.3% (20/39), holdout 53.8% (7/13), vs
+volume alone 42.1% (40/95). Lagging LTH 1 extra day changes best
+combos by 1-4pp.
+
 ## RSI / MACD as entry filters (`scripts/rsi_macd.py`)
 
 Daily RSI(14) / MACD(12,26,9) on Binance closes, value from the last
@@ -249,7 +271,7 @@ completed day at each hourly signal.
 | Coinbase premium 24h → strict reversal B 72h | 46.0% (133/289) | 289 |
 | Premium 24h + RSI < 30 / RSI > 50 | 50.0% (4/8) / 45.9% (79/172) | 8 / 172 |
 | RSI(14) first day < 30 → higher in 30d | 51.4% (18/35); holdout 45.5% (5/11) | 35 |
-| Hourly MACD cross in a dip: share of low→+72h move already gone | median 72% (p25 41%, p75 119%) | 661 |
+| Hourly MACD cross in a dip: share of low→+72h move already gone | median 71% (p25 42%, p75 123%) | 983 |
 
 Median daily RSI at the funding cross is already 46.6 — demanding
 RSI < 30 selects the fires still falling. The MACD>signal filter's
@@ -273,8 +295,10 @@ python3 scripts/funding.py
 python3 scripts/premium_volume.py      # --start-year to shorten the window
 python3 scripts/rsi_macd.py            # RSI/MACD filters + MACD latency
 python3 scripts/tldr_table.py          # TLDR table, uniform metrics per row
+python3 scripts/daily_top_third.py    # daily top-third deeper (round 21)
 python3 scripts/combos.py              # signal combinations (round 22)
 python3 scripts/brute_force.py         # all 2-3 feature combos, overfit guards (round 23)
+python3 scripts/lth_combos.py          # signals x LTH metrics (round 24)
 python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
 ```
 
