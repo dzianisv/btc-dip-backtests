@@ -256,6 +256,19 @@ lift: volume + LTH SOPR<1 51.3% (20/39), holdout 53.8% (7/13), vs
 volume alone 42.1% (40/95). Lagging LTH 1 extra day changes best
 combos by 1-4pp.
 
+Threshold sensitivity (`scripts/threshold_sensitivity.py`, round 25):
+the five formerly-untested live choices, all verdicts keep current.
+Hyperliquid hourly capitulation proxy >=24h negative: win30 73.7%
+(14/19, 7 clusters, HL 2023-05..2026-12), 12h = base rate, 36/48h
+n=7/3. Premium streak trigger: strict72 40.1% at 3h (604/1507),
+44.5% at 12h, 46.0% at 24h, but conf28/win30 flat-to-worse and
+missed growth +12.1% -> +15.7%. Knife gate: MA leg never binds in
+OR; gate-free loc-only 87.5% vs current 87.4% Binance — gate trades
+recall for fewer alerts, no precision gain; -5% OR dominates coverage
+at flat precision inside noise. Value-zone thresholds largely
+untestable at n=11/23; MVRV and price/realized checks near-duplicate.
+Cross max age 48h: no outcome decay 0-72h, 48h is outage knee.
+
 ## RSI / MACD as entry filters (`scripts/rsi_macd.py`)
 
 Daily RSI(14) / MACD(12,26,9) on Binance closes, value from the last
@@ -299,6 +312,7 @@ python3 scripts/daily_top_third.py    # daily top-third deeper (round 21)
 python3 scripts/combos.py              # signal combinations (round 22)
 python3 scripts/brute_force.py         # all 2-3 feature combos, overfit guards (round 23)
 python3 scripts/lth_combos.py          # signals x LTH metrics (round 24)
+python3 scripts/threshold_sensitivity.py # untested-choice sensitivity (round 25)
 python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
 python3 scripts/cost_basis_chart.py  # price vs realized/LTH/STH cost basis
 python3 scripts/lth_history_chart.py  # price vs LTH, full history episodes
