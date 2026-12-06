@@ -48,6 +48,14 @@ def analyse(name, days):
     for k in [1, 2, 3, 4, 5]:
         sel = [w for w in wk if (w["run"] == k if k < 5 else w["run"] >= 5)]
         stats(sel, f"  run k={k}{'+' if k == 5 else ''}")
+    # Long runs are rare: name the actual weeks so single-episode cells
+    # are visible instead of hiding behind an n.
+    for k in [4, 5]:
+        sel = [w for w in wk
+               if (w["run"] == k if k < 5 else w["run"] >= 5)
+               and w["i"] + 28 < len(days)]
+        print(f"  run k={k}{'+' if k == 5 else ''} weeks: "
+              + ", ".join(str(w["fri"]) for w in sel))
     # Control: strong close inside the same gate
     stats([w for w in wk if w["gate"] and w["loc"] > 0.67],
           "control loc>0.67 in gate")

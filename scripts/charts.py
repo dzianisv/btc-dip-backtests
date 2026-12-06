@@ -60,6 +60,66 @@ def chart_knife(out):
     print("knife.png")
 
 
+def chart_knife_run_length(out):
+    """New-low rate by run length k (Binance), with the single-episode
+    caveat for k>=5 printed on the chart."""
+    def run_stats(days):
+        closes = [d[3] for d in days]
+        lows = [d[2] for d in days]
+        wk = weekly_bars(days)
+        rows = []
+        for k in [1, 2, 3, 4, 5]:
+            sel = [w for w in wk
+                   if (w["run"] == k if k < 5 else w["run"] >= 5)
+                   and w["i"] + 28 < len(days)]
+            rate = st.mean([min(lows[w["i"] + 1:w["i"] + 29]) < w["lo"]
+                            for w in sel]) * 100
+            med30 = st.median([closes[w["i"] + 30] / w["close"] - 1
+                               for w in sel]) * 100
+            rows.append((k, len(sel), rate, med30,
+                         [str(w["fri"]) for w in sel]))
+        total = sum(r[1] for r in rows)
+        return rows, total
+
+    rows, total_bn = run_stats(binance_daily())
+    rows_bs, total_bs = run_stats(bitstamp_daily())
+    labels = ["1-я\nнеделя", "2-я", "3-я", "4-я", "5-я и\nдальше"]
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.bar(labels, [r[2] for r in rows],
+           color=["#cc6600" if r[0] == 5 else "#888888" for r in rows],
+           width=0.55)
+    for i, r in enumerate(rows):
+        ax.text(i, r[2] + 2, f"{r[2]:.0f}%\nn={r[1]}", ha="center", fontsize=12)
+    ax.set_ylim(0, 118)
+    ax.set_ylabel("Новый минимум в следующие 28 дней, % случаев", fontsize=12)
+    ax.set_title("Падающий нож по номеру недели подряд: вероятность нового "
+                 "минимума не падает\n(неделя закрылась в нижней трети "
+                 "диапазона; Binance, 2017-2026)", fontsize=13)
+    ax.grid(axis="y", alpha=0.3)
+    ax.tick_params(labelsize=12)
+    ax2 = ax.twinx()
+    ax2.plot(labels, [r[3] for r in rows], "o-", color="#bb2222", lw=2.2)
+    for i, r in enumerate(rows):
+        ax2.text(i, r[3] + 3, f"{r[3]:+.1f}%", ha="center", fontsize=11,
+                 color="#bb2222")
+    ax2.set_ylabel("Медианная цена через 30 дней, % (красная линия)",
+                   fontsize=12, color="#bb2222")
+    ax2.set_ylim(-45, 30)
+    k5_dates = rows[4][4]
+    fig.text(0.5, 0.01,
+             f"Осторожно с правым столбцом: все {rows[4][1]} недель k>=5 —\n"
+             f"один эпизод, {k5_dates[0]}..{k5_dates[-1]} (обвал Terra),\n"
+             f"не независимые случаи. Bitstamp 2014-2026: всего {total_bs} "
+             f"недель ножа,\nk>=5 всего n={rows_bs[4][1]}. Твёрдая статистика — "
+             f"первая неделя\n(n={rows[0][1]} Binance, n={rows_bs[0][1]} Bitstamp).",
+             ha="center", fontsize=10.5,
+             bbox=dict(facecolor="#fff8e6", edgecolor="#cc6600"))
+    fig.tight_layout(rect=[0, 0.14, 1, 1])
+    fig.savefig(os.path.join(out, "knife_run_length.png"), dpi=130)
+    plt.close(fig)
+    print("knife_run_length.png")
+
+
 def chart_interest(out):
     # Reuse interest.py logic via subprocess-free import
     import importlib.util
@@ -201,6 +261,7 @@ def main():
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     chart_knife(args.out)
+    chart_knife_run_length(args.out)
     chart_interest(args.out)
     chart_allocation(args.out)
     chart_networth_current(args.out)

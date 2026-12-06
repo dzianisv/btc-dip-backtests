@@ -59,6 +59,27 @@ Deep-end cells are n=1–8.
 
 ![Net worth, start at −50% from peak](charts/networth_history_minus50.png)
 
+Knife by run length (k-th consecutive knife week, Binance 2017–2026,
+129 knife weeks total; `scripts/knife.py` prints both venues):
+
+| Run k | New low in 28d | n | Median +30d |
+|---|---|---|---|
+| 1 | 87.4% | 87 | +1.9% |
+| 2 | 83.3% | 24 | +2.6% |
+| 3 | 77.8% | 9 | −11.8% |
+| 4 | 100% | 2 | −9.7% |
+| 5+ | 85.7% | 7 | −26.5% |
+
+The new-low rate does not fall with run length, but the long-run
+cells are too thin to prove it: all 7 Binance k≥5 weeks are one
+episode (2022-05-06..2022-06-17, the Terra collapse leg), not
+independent cases. Bitstamp 2014–2026 has 159 knife weeks and still
+only n=2 at k≥5 (2022-05-06, 2022-06-17); longer history adds no
+independent long runs. The solid statistic is the first week:
+87.4% (n=87) Binance, 83.9% (n=112) Bitstamp.
+
+![Knife new-low rate by run length](charts/knife_run_length.png)
+
 Signal bar used throughout: ≥75% success, n≥20, checked on holdout.
 Only the knife detector clears it.
 
@@ -117,7 +138,9 @@ Bitview. Every request sends a non-default User-Agent; bare urllib UA is
 
 - Allocation episodes: n=10 at the −38% anchor, n=1–8 at deep
   anchors (−50% and below; n=1 at −80%). Interest signals: n=11–23 depending on venue
-  and zone construction. Knife run-length cells beyond k=2: n=2–11.
+  and zone construction. Knife run-length cells beyond k=2: n=2–11,
+  and Binance k≥5 (n=7) is a single episode (May–Jun 2022), so the
+  long-run cells are not independent evidence.
 - No fees, spread, or slippage anywhere.
 - UTC daily closes differ from any single venue's close; loc near the 0.33
   threshold can flip on venue choice.
@@ -129,7 +152,9 @@ Bitview. Every request sends a non-default User-Agent; bare urllib UA is
 
 `charts/` — one audit chart per hypothesis (price history, every signal
 case marked and colored by outcome, n and headline rate on-chart):
-`knife.png`, `interest.png`, `allocation.png`, `funding.png`,
+`knife.png`, `knife_run_length.png` (new-low rate by run length k,
+n labels, median +30d line, single-episode caveat on-chart),
+`interest.png`, `allocation.png`, `funding.png`,
 `premium.png`, `volume.png`, plus net-worth curves for the $100,000
 example: `networth_current.png` (from first close <=60,000, 2026-11-20),
 `networth_history.png` (median + IQR over 10 episodes at the −38%
