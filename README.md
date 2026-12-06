@@ -221,6 +221,19 @@ volume + RSI<35 24.2% (8/33), loc>0.67 + RSI<35 13.6% (3/22) — RSI low
 means the fall is not done. Volume + same-day top-third 39.3% (35/89),
 same as top-third alone. Triple with zone 46.2% (6/13).
 
+Brute force (`scripts/brute_force.py`, round 23): all 2- and 3-feature
+AND combos of 29 daily features (loc, RSI, MACD, volume, premium,
+funding, value zone, depth, duration, early low) = 4,060 combos,
+771 with train n>=20. Ranked on train 2017-2022 only, holdout
+2023-2026 reported untouched. Best train combo 63.0% (17/27,
+loc>0.67 + MACD rising + daily taker-buy >1.5x 30d mean), holdout
+27.8% (5/18). Top-20 holdout range 25.0-57.1%, at/below the 42.8%
+holdout base rate. Zero combos survive Benjamini-Hochberg q<0.05;
+observed p<0.05 count 19 vs 39 expected by chance. Good signal set
+(train>=65%, holdout>=60%, Bitstamp within 10pp): none. The recurring
+ingredient is high daily taker-buy volume with momentum already
+underway, missed growth +11% to +25% — late entry, overfit shape.
+
 ## RSI / MACD as entry filters (`scripts/rsi_macd.py`)
 
 Daily RSI(14) / MACD(12,26,9) on Binance closes, value from the last
@@ -260,6 +273,8 @@ python3 scripts/funding.py
 python3 scripts/premium_volume.py      # --start-year to shorten the window
 python3 scripts/rsi_macd.py            # RSI/MACD filters + MACD latency
 python3 scripts/tldr_table.py          # TLDR table, uniform metrics per row
+python3 scripts/combos.py              # signal combinations (round 22)
+python3 scripts/brute_force.py         # all 2-3 feature combos, overfit guards (round 23)
 python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
 ```
 
