@@ -300,6 +300,7 @@ python3 scripts/combos.py              # signal combinations (round 22)
 python3 scripts/brute_force.py         # all 2-3 feature combos, overfit guards (round 23)
 python3 scripts/lth_combos.py          # signals x LTH metrics (round 24)
 python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
+python3 scripts/cost_basis_chart.py  # price vs realized/LTH/STH cost basis
 ```
 
 - `tldr_table.py` — prints the TLDR table: every hypothesis (signals,
@@ -381,7 +382,28 @@ highlighted). `depth_vs_method.png` is the entry-depth chart: median
 +180d per method vs fall depth at start, n under each point, red line
 at the current −54%. Regenerate with
 `python3 scripts/charts.py --out charts` and
-`python3 scripts/depth_sweep.py` (both require matplotlib).
+`python3 scripts/depth_sweep.py` (both require matplotlib). `cost_basis.png` — price vs realized/LTH/STH holder cost basis, last 180 days (`scripts/cost_basis_chart.py`).
+
+![Нож: все недели закрытия в нижней трети, случаи отмечены по исходу](charts/knife.png)
+
+![Интерес вернулся: недели верхней трети и зона дешёвого биткоина](charts/interest.png)
+
+![Фандинг: капитуляция шортов, случаи отмечены по исходу](charts/funding.png)
+
+![Премия Coinbase: случаи отмечены по исходу](charts/premium.png)
+
+![Объём покупок: всплески, случаи отмечены по исходу](charts/volume.png)
+
+![Способы входа на $100 000: эпизоды и медианы](charts/allocation.png)
+
+![Стоимость портфеля, текущий эпизод с 20 ноября 2026](charts/networth_current.png)
+
+![Стоимость портфеля, медиана 10 эпизодов старта на −38%](charts/networth_history.png)
+
+![Цена против стоимости держателей: realized price, LTH и STH realized, последние 180 дней. Цена ниже стоимости долгосрочных и средней стоимости всех монет. Скрипт: `scripts/cost_basis_chart.py`.](charts/cost_basis.png)
+
+*Цена против стоимости держателей: realized price, LTH и STH realized, последние 180 дней. Цена ниже стоимости долгосрочных и средней стоимости всех монет. Скрипт: `scripts/cost_basis_chart.py`.*
+
 
 ## Data files
 
