@@ -301,6 +301,7 @@ python3 scripts/brute_force.py         # all 2-3 feature combos, overfit guards 
 python3 scripts/lth_combos.py          # signals x LTH metrics (round 24)
 python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
 python3 scripts/cost_basis_chart.py  # price vs realized/LTH/STH cost basis
+python3 scripts/lth_history_chart.py  # price vs LTH, full history episodes
 ```
 
 - `tldr_table.py` — prints the TLDR table: every hypothesis (signals,
@@ -403,6 +404,20 @@ at the current −54%. Regenerate with
 ![Цена против стоимости держателей: realized price, LTH и STH realized, последние 180 дней. Цена ниже стоимости долгосрочных и средней стоимости всех монет. Скрипт: `scripts/cost_basis_chart.py`.](charts/cost_basis.png)
 
 *Цена против стоимости держателей: realized price, LTH и STH realized, последние 180 дней. Цена ниже стоимости долгосрочных и средней стоимости всех монет. Скрипт: `scripts/cost_basis_chart.py`.*
+
+Цена ниже стоимости долгосрочных держателей — редкий эпизод, за всю историю их пять (`scripts/lth_history_chart.py`, цена CoinMetrics с 2010 года, LTH realized Bitview; краткие возвраты выше LTH до 60 дней эпизод не заканчивают). Возврат к LTH занимал от 133 до 294 дней, глубина от −25% до −47%. Текущий эпизод начался 4 декабря 2026, глубина пока −10.4%, цена на 6 декабря 46 639 против LTH 47 792, то есть −2.4%.
+
+| Эпизод ниже LTH | Длительность | Дней ниже | Макс. глубина | Возврат выше LTH |
+|---|---:|---:|---:|---|
+| 2011-11-11 — 2012-04-12 | 154 дн | 110 | -47.0% (2011-11-18) | 2012-04-13 по 4.93 |
+| 2015-01-03 — 2015-10-23 | 294 дн | 291 | -41.6% (2015-01-14) | 2015-10-24 по 284 |
+| 2018-11-20 — 2019-04-01 | 133 дн | 132 | -27.9% (2018-12-15) | 2019-04-02 по 4,904 |
+| 2022-06-18 — 2023-01-13 | 210 дн | 143 | -25.2% (2022-11-09) | 2023-01-14 по 21,011 |
+| 2026-12-04 — 2026-12-06 | 3 дн | 3 | -10.4% (2026-12-05) | ещё не вернулся |
+
+![BTC против LTH realized: вся история возвратов к стоимости долгосрочных держателей, красные полосы — цена ниже LTH. Скрипт: `scripts/lth_history_chart.py`.](charts/price_vs_lth_history.png)
+
+*BTC против LTH realized, вся история, лог. шкала. Красные полосы — эпизоды ниже стоимости долгосрочных держателей. Скрипт: `scripts/lth_history_chart.py`.*
 
 
 ## Data files
