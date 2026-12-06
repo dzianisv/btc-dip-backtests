@@ -198,6 +198,14 @@ worse than a coin flip. Weekly loc>0.67 without the value-zone
 filter is the same 44.9% (22/49): the weekly edge is the value-zone
 filter on n=11, not the timeframe.
 
+Daily top-third deeper (`scripts/daily_top_third.py`, round 21): every
+variant with n≥20 is 37–49% — loc>0.67 + value zone 46.2% (6/13),
+depth ≤−45% 44.4% (16/36), 2d streak 43.5% (30/69), loc>0.8 + zone
+50.0% (6/12); 2023+ holdout 26–48%. Current-conditions cell (weekly
+knife + early low printed + daily loc>0.67): 40.4% (23/57), missed
++4.0%, adverse −5.8%. Earlier than weekly, coin-flip confidence:
+info marker, not a signal.
+
 ## RSI / MACD as entry filters (`scripts/rsi_macd.py`)
 
 Daily RSI(14) / MACD(12,26,9) on Binance closes, value from the last
