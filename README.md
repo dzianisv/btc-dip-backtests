@@ -24,6 +24,33 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 | DCA 10 weeks, same | −13.2% | 10 episodes |
 | Lump sum at episode start, same | −17.3% | 10 episodes |
 
+Allocation rows above start at −38% from the 364-day peak. The winner
+depends on entry depth (`scripts/depth_sweep.py`, median at +180d,
+cash counted):
+
+| Start | n | Lump | DCA 5w | Ladder −12.5% ×5 | STH/realized/LTH |
+|---|---|---|---|---|---|
+| −20% | 16 | +5.3% | +6.4% | +6.2% | +2.7% |
+| −25% | 15 | +0.4% | −3.7% | +4.5% | +6.2% |
+| −30% | 12 | −13.8% | −9.3% | −0.6% | −0.1% |
+| −35% | 10 | −17.7% | −15.0% | −4.0% | −1.2% |
+| −38% | 10 | −17.3% | −13.0% | +3.8% | +6.3% |
+| −40% | 10 | −10.9% | −8.9% | +9.7% | +8.3% |
+| −45% | 9 | +1.9% | −4.1% | +9.2% | +0.6% |
+| −50% | 8 | +18.8% | +19.1% | +6.2% | +7.4% |
+| −55% | 6 | +15.9% | +21.0% | +19.9% | +19.4% |
+| −60% | 6 | +27.9% | +18.7% | +7.1% | +27.5% |
+
+At −20..−25% the methods tie. At −30..−45% ladder / cost-basis
+levels lead, lump and DCA are underwater. At −50% and deeper lump
+and DCA 5w take over and the ladder lags, because its edge was
+unspent cash and deep down the cash just sits idle. Rule: ladder
+early, fast deployment deep. Deep-end cells are n=6–8.
+
+![Median +180d by entry depth](charts/depth_vs_method.png)
+
+![Net worth, start at −50% from peak](charts/networth_history_minus50.png)
+
 Signal bar used throughout: ≥75% success, n≥20, checked on holdout.
 Only the knife detector clears it.
 
@@ -32,6 +59,7 @@ Only the knife detector clears it.
 ```bash
 python3 scripts/knife.py --csv data/knife_weeks.csv
 python3 scripts/allocation.py --csv data/allocation_episodes.csv --sweep --cost-basis
+python3 scripts/depth_sweep.py        # entry-depth table + 2 charts
 python3 scripts/latency.py
 python3 scripts/interest.py            # --source binance for 2017+ variant
 python3 scripts/funding.py
@@ -46,6 +74,10 @@ python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
   Episode = first close ≤62% of trailing 364-day max (`--anchor`),
   total `--total` (default 100000, article example size). `--cost-basis`
   adds STH/realized/LTH and MVRV-band ladders (CoinMetrics + Bitview).
+- `depth_sweep.py` — same allocation test swept over entry depth
+  (−20%..−60% from 364-day peak): table, `depth_vs_method.png`,
+  and net-worth median curves for the −50% anchor
+  (`networth_history_minus50.png`). Needs matplotlib for charts.
 - `latency.py` — how much of the bounce a loc>0.67 turn signal misses;
   entry price vs episode low for lump / ladder / turn-signal entries.
 - `interest.py` — loc>0.67 + value zone (MVRV, Puell, supply in profit,
@@ -75,7 +107,8 @@ Bitview. Every request sends a non-default User-Agent; bare urllib UA is
 
 ## Caveats
 
-- Allocation episodes: n=10. Interest signals: n=11–23 depending on venue
+- Allocation episodes: n=10 at the −38% anchor, n=6–8 at deep
+  anchors (−50% and below). Interest signals: n=11–23 depending on venue
   and zone construction. Knife run-length cells beyond k=2: n=2–11.
 - No fees, spread, or slippage anywhere.
 - UTC daily closes differ from any single venue's close; loc near the 0.33
@@ -90,10 +123,15 @@ Bitview. Every request sends a non-default User-Agent; bare urllib UA is
 case marked and colored by outcome, n and headline rate on-chart):
 `knife.png`, `interest.png`, `allocation.png`, `funding.png`,
 `premium.png`, `volume.png`, plus net-worth curves for the $100,000
-example: `networth_current.png` (from first close <=60,000, 2026-11-20)
-and `networth_history.png` (median + IQR over 10 episodes, aligned by
-days since start). Regenerate with `python3 scripts/charts.py --out charts`
-(requires matplotlib).
+example: `networth_current.png` (from first close <=60,000, 2026-11-20),
+`networth_history.png` (median + IQR over 10 episodes at the −38%
+anchor, aligned by days since start) and
+`networth_history_minus50.png` (8 episodes at the −50% anchor, DCA 5w
+highlighted). `depth_vs_method.png` is the entry-depth chart: median
++180d per method vs fall depth at start, n under each point, red line
+at the current −54%. Regenerate with
+`python3 scripts/charts.py --out charts` and
+`python3 scripts/depth_sweep.py` (both require matplotlib).
 
 ## Data files
 
