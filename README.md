@@ -9,7 +9,7 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 
 ## TLDR: гипотезы, confidence, вход
 
-Одна таблица, у каждой строки одни и те же метрики. Confidence — % случаев, где исход совпал с гипотезой; для способов входа гипотеза — «через 180 дней в плюсе», confidence — доля эпизодов, закончившихся в плюсе (стоимость с учётом невложенного кэша, $100 000). n — число случаев или эпизодов. Медианный результат — медиана изменения цены в окне строки; для способов входа — медиана изменения стоимости. Пропущенный рост — медиана входа относительно минимума закрытия за 28 дней до сигнала (Binance, дневные закрытия): сколько отскока уже случилось, пока сигнал подтверждался; для способов входа — средняя цена входа относительно минимума эпизода и вложенная доля суммы. Таблица печатается скриптами `scripts/tldr_table.py` (сигналы, фильтры, способы входа) и `scripts/combos.py` (строки комбинаций).
+Одна таблица, у каждой строки одни и те же метрики. Confidence — % случаев, где исход совпал с гипотезой; для способов входа гипотеза — «через 180 дней в плюсе», confidence — доля эпизодов, закончившихся в плюсе (стоимость с учётом невложенного кэша, $100 000). n — число случаев или эпизодов. Медианный результат — медиана изменения цены в окне строки; для способов входа — медиана изменения стоимости. Пропущенный рост — медиана входа относительно минимума закрытия за 28 дней до сигнала (Binance, дневные закрытия): сколько отскока уже случилось, пока сигнал подтверждался; для способов входа — средняя цена входа относительно минимума эпизода и вложенная доля суммы. Таблица печатается скриптами `scripts/tldr_table.py` (сигналы, фильтры, способы входа) и `scripts/combos.py` (строки комбинаций) и `scripts/volume_duration.py` (строка суммарного объёма).
 
 | Гипотеза: что происходит → что делаем → чего ждём | Confidence, % случаев исход как ожидалось | n | Медианный результат | Пропущенный рост |
 |---|---:|---:|---:|---|
@@ -21,6 +21,7 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 | В США 24 часа платят дороже, чем на Binance → американские деньги пришли, покупаем → разворот за 72 часа без нового минимума | 46.0% (133/289) | 289 | +0.5% за 72ч | +11.9% (n=289) |
 | Покупок за час в 2 раза больше среднего за сутки и час закрылся вверх → покупаем → разворот за 72 часа без нового минимума | 42.7% (994/2328) | 2328 | +0.3% за 72ч | +9.4% (n=2247) |
 | То же объёмное условие 2 часа подряд → покупаем → разворот за 72 часа без нового минимума | 47.8% (221/462) | 462 | +0.4% за 72ч | +10.8% (n=447) |
+| Покупок суммарно за 17 часов вдвое больше среднего темпа предыдущих суток, в падении → покупаем → разворот за 72 часа без нового минимума | 65.2% (43/66); после 2023 75.9% (22/29); нет нового минимума за 28 дней и цена выше через месяц только 48.5% (32/66) | 66 | +2.1% за 72ч | +6.2% (n=66) |
 | **Фильтры RSI и MACD** |  |  |  |  |
 | Фандинг перешёл из минуса в плюс и RSI < 30 → покупаем только с этим подтверждением → цена выше через месяц | 62.5% (5/8) | 8 | +1.1% за 30д | +1.9% (n=8) |
 | Фандинг перешёл из минуса в плюс и RSI < 35 → покупаем только с этим подтверждением → цена выше через месяц | 66.7% (10/15) | 15 | +2.7% за 30д | +3.5% (n=15) |
@@ -279,6 +280,21 @@ at flat precision inside noise. Value-zone thresholds largely
 untestable at n=11/23; MVRV and price/realized checks near-duplicate.
 Cross max age 48h: no outcome decay 0-72h, 48h is outage knee.
 
+Volume duration (`scripts/volume_duration.py`, round 26): every
+duration 1-24h plus 32/48/60/72h, consecutive runs and cumulative
+windows, knife gate dedup 28d plus all-hours 2020+. Consecutive
+>2x runs never lasted 8h in 2017-2026 (max 6h, once; 8-72h rows
+n=0) — spike hours enter the previous-24h mean and raise the bar.
+Gate strict72: 1h 39.2% (38/97), 2h 40.2% (33/82), 3h 45.5%
+(20/44), 4h 50.0% (9/18). Cumulative taker-buy >2x expected
+(baseline = 24h before window) peaks at 17h: strict72 65.2%
+(43/66), holdout 75.9% (22/29), missed +6.2%; cum16h 62.1%,
+cum48h 61.4% holdout 56.0%. But conf28 (no new low 28d + higher
++30d) at those windows is 42.4-49.1%, holdout 41.4-48.3%, and no
+duration cell with n>=20 reaches conf28 >=55%. Sustained double
+volume says no new 72h low, not no new low in 28d. No live
+threshold change.
+
 ## RSI / MACD as entry filters (`scripts/rsi_macd.py`)
 
 Daily RSI(14) / MACD(12,26,9) on Binance closes, value from the last
@@ -323,6 +339,7 @@ python3 scripts/combos.py              # signal combinations (round 22)
 python3 scripts/brute_force.py         # all 2-3 feature combos, overfit guards (round 23)
 python3 scripts/lth_combos.py          # signals x LTH metrics (round 24)
 python3 scripts/threshold_sensitivity.py # untested-choice sensitivity (round 25)
+python3 scripts/volume_duration.py    # volume duration 1-72h (round 26)
 python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
 python3 scripts/cost_basis_chart.py  # price vs realized/LTH/STH cost basis
 python3 scripts/lth_history_chart.py  # price vs LTH, full history episodes
