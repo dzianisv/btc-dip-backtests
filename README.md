@@ -334,7 +334,8 @@ vs 48.5% (16/33) alone (dedup-28d daily entry), cumulative volume
 with n>=20. Extreme fear is a coincident description of the fall,
 not an entry or attention signal. Reading Dec 7, 2026: 6.
 
-New ideas (`scripts/new_ideas.py`, round 28): Coinbase volume/share
+New ideas (`scripts/new_ideas.py`, round 28; plan, hypotheses and
+full results in [`plan.md`](plan.md)): Coinbase volume/share
 daily+hourly, Gate OI reset + long liquidations (2023-10+ only),
 Deribit DVOL, DefiLlama stablecoin supply, CoinMetrics exchange
 netflows/active addresses. Nothing clears 60% conf28 with n>=20.
