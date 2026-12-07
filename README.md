@@ -11,7 +11,7 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 
 ### Что проверяли
 
-27 раундов гипотез: положение закрытия внутри недельного, дневного и часового диапазона; «интерес вернулся» — неделя в верхней трети плюс дешёвая зона; фандинг — капитуляция шортов и толпа в лонгах; премия Coinbase; всплеск объёма, его длительность и суммарный объём; фильтры RSI и MACD; комбинации сигналов и брутфорс 4 060 пар и троек признаков; комбинации с долгосрочными держателями; индекс страха и жадности; уровни realized price, LTH, STH и value zone; способы входа — лестница, DCA, одна сумма и ожидание подтверждения.
+28 раундов гипотез: положение закрытия внутри недельного, дневного и часового диапазона; «интерес вернулся» — неделя в верхней трети плюс дешёвая зона; фандинг — капитуляция шортов и толпа в лонгах; премия Coinbase; всплеск объёма, его длительность и суммарный объём; фильтры RSI и MACD; комбинации сигналов и брутфорс 4 060 пар и троек признаков; комбинации с долгосрочными держателями; индекс страха и жадности; объём и доля Coinbase, сброс открытого интереса, ликвидации лонгов, DVOL, рост предложения стейблкоинов, оттоки с бирж и активные адреса; уровни realized price, LTH, STH и value zone; способы входа — лестница, DCA, одна сумма и ожидание подтверждения.
 
 ### Что сработало
 
@@ -28,7 +28,7 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 
 ### Что не сработало
 
-Премия Coinbase около 48%; один час объёма больше 2× — 42.7%; день в верхней трети — 40.4%; RSI и MACD как фильтры не улучшают сигналы; комбинации не дают выше 60% при n≥20; брутфорс 4 060 комбинаций не нашёл хорошего набора; комбинации с LTH — 0 из 54; индекс страха и жадности: лучший порог ниже 15 даёт нет нового минимума за 28 дней и цену выше через месяц только в 39.1% случаев (9/23), хуже базы падения 40.5%.
+Премия Coinbase около 48%; один час объёма больше 2× — 42.7%; день в верхней трети — 40.4%; RSI и MACD как фильтры не улучшают сигналы; комбинации не дают выше 60% при n≥20; брутфорс 4 060 комбинаций не нашёл хорошего набора; комбинации с LTH — 0 из 54; индекс страха и жадности: лучший порог ниже 15 даёт нет нового минимума за 28 дней и цену выше через месяц только в 39.1% случаев (9/23), хуже базы падения 40.5%. Новые идеи раунда 28 — объём и доля Coinbase, сброс открытого интереса, ликвидации, DVOL, рост стейблкоинов, оттоки с бирж — ни одна не даёт 60% при n≥20; лучшие ячейки 61.5% при n=13 каждая (рост стейблкоинов за 30 дней больше 2% и дневной объём Coinbase больше 3×).
 
 ## Полная таблица гипотез: аудит
 
@@ -46,6 +46,8 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 | То же объёмное условие 2 часа подряд → покупаем → разворот за 72 часа без нового минимума | 47.8% (221/462) | 462 | +0.4% за 72ч | +10.8% (n=447) |
 | Покупок суммарно за 17 часов вдвое больше среднего темпа предыдущих суток, в падении → покупаем → разворот за 72 часа без нового минимума | 65.2% (43/66); после 2023 75.9% (22/29); нет нового минимума за 28 дней и цена выше через месяц только 48.5% (32/66) | 66 | +2.1% за 72ч | +6.2% (n=66) |
 | Индекс страха и жадности впервые ниже 15 при падении → покупаем по экстремальному страху → нет нового минимума за 28 дней и цена выше через месяц | 39.1% (9/23); цена выше через месяц 65.2%, но медиана +90д −9.2% | 23 | +2.4% за 30д | +0.8% (n=23) |
+| Предложение стейблкоинов выросло больше чем на 2% за 30 дней при падении → покупаем по притоку ликвидности → нет нового минимума за 28 дней и цена выше через месяц | 61.5% (8/13); после 2023 66.7% (4/6) | 13 | +7.0% за 30д | +7.8% (n=13) |
+| Дневной объём Coinbase больше 3× среднего за 30 дней и день закрылся вверх при падении → покупаем по американскому объёму → нет нового минимума за 28 дней и цена выше через месяц | 61.5% (8/13); после 2023 66.7% (2/3) | 13 | +12.8% за 30д | +12.2% (n=13) |
 | **Фильтры RSI и MACD** |  |  |  |  |
 | Фандинг перешёл из минуса в плюс и RSI < 30 → покупаем только с этим подтверждением → цена выше через месяц | 62.5% (5/8) | 8 | +1.1% за 30д | +1.9% (n=8) |
 | Фандинг перешёл из минуса в плюс и RSI < 35 → покупаем только с этим подтверждением → цена выше через месяц | 66.7% (10/15) | 15 | +2.7% за 30д | +3.5% (n=15) |
@@ -332,6 +334,19 @@ vs 48.5% (16/33) alone (dedup-28d daily entry), cumulative volume
 with n>=20. Extreme fear is a coincident description of the fall,
 not an entry or attention signal. Reading Dec 7, 2026: 6.
 
+New ideas (`scripts/new_ideas.py`, round 28): Coinbase volume/share
+daily+hourly, Gate OI reset + long liquidations (2023-10+ only),
+Deribit DVOL, DefiLlama stablecoin supply, CoinMetrics exchange
+netflows/active addresses. Nothing clears 60% conf28 with n>=20.
+Best cells 61.5% at n=13 each: stablecoin supply +2%/30d
+(holdout 66.7% 4/6) and Coinbase daily volume >3x 30d mean up day
+(holdout 66.7% 2/3) — candidates, not signals. Coinbase hourly
+share >1.5x 48.6% (34/70), net outflows 43-46%, liquidation
+flush 34.8%/20.0%, DVOL cross 80 20.0%. Data gaps: ETF flows
+(no keyless full history; Farside HTML behind UA blocking,
+xoomar API from 2026-08-20, 3 funds), put-call skew (no keyless
+history). No live change.
+
 ## RSI / MACD as entry filters (`scripts/rsi_macd.py`)
 
 Daily RSI(14) / MACD(12,26,9) on Binance closes, value from the last
@@ -378,6 +393,7 @@ python3 scripts/lth_combos.py          # signals x LTH metrics (round 24)
 python3 scripts/threshold_sensitivity.py # untested-choice sensitivity (round 25)
 python3 scripts/volume_duration.py    # volume duration 1-72h (round 26)
 python3 scripts/fear_greed.py         # Fear & Greed thresholds/exits/combos (round 27)
+python3 scripts/new_ideas.py          # Coinbase vol/share, OI, liq, DVOL, stablecoins, flows (round 28)
 python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
 python3 scripts/cost_basis_chart.py  # price vs realized/LTH/STH cost basis
 python3 scripts/lth_history_chart.py  # price vs LTH, full history episodes
