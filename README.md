@@ -11,7 +11,7 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 
 ### Что проверяли
 
-26 раундов гипотез: положение закрытия внутри недельного, дневного и часового диапазона; «интерес вернулся» — неделя в верхней трети плюс дешёвая зона; фандинг — капитуляция шортов и толпа в лонгах; премия Coinbase; всплеск объёма, его длительность и суммарный объём; фильтры RSI и MACD; комбинации сигналов и брутфорс 4 060 пар и троек признаков; комбинации с долгосрочными держателями; уровни realized price, LTH, STH и value zone; способы входа — лестница, DCA, одна сумма и ожидание подтверждения.
+27 раундов гипотез: положение закрытия внутри недельного, дневного и часового диапазона; «интерес вернулся» — неделя в верхней трети плюс дешёвая зона; фандинг — капитуляция шортов и толпа в лонгах; премия Coinbase; всплеск объёма, его длительность и суммарный объём; фильтры RSI и MACD; комбинации сигналов и брутфорс 4 060 пар и троек признаков; комбинации с долгосрочными держателями; индекс страха и жадности; уровни realized price, LTH, STH и value zone; способы входа — лестница, DCA, одна сумма и ожидание подтверждения.
 
 ### Что сработало
 
@@ -28,7 +28,7 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 
 ### Что не сработало
 
-Премия Coinbase около 48%; один час объёма больше 2× — 42.7%; день в верхней трети — 40.4%; RSI и MACD как фильтры не улучшают сигналы; комбинации не дают выше 60% при n≥20; брутфорс 4 060 комбинаций не нашёл хорошего набора; комбинации с LTH — 0 из 54.
+Премия Coinbase около 48%; один час объёма больше 2× — 42.7%; день в верхней трети — 40.4%; RSI и MACD как фильтры не улучшают сигналы; комбинации не дают выше 60% при n≥20; брутфорс 4 060 комбинаций не нашёл хорошего набора; комбинации с LTH — 0 из 54; индекс страха и жадности: лучший порог ниже 15 даёт нет нового минимума за 28 дней и цену выше через месяц только в 39.1% случаев (9/23), хуже базы падения 40.5%.
 
 ## Полная таблица гипотез: аудит
 
@@ -45,6 +45,7 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 | Покупок за час в 2 раза больше среднего за сутки и час закрылся вверх → покупаем → разворот за 72 часа без нового минимума | 42.7% (994/2328) | 2328 | +0.3% за 72ч | +9.4% (n=2247) |
 | То же объёмное условие 2 часа подряд → покупаем → разворот за 72 часа без нового минимума | 47.8% (221/462) | 462 | +0.4% за 72ч | +10.8% (n=447) |
 | Покупок суммарно за 17 часов вдвое больше среднего темпа предыдущих суток, в падении → покупаем → разворот за 72 часа без нового минимума | 65.2% (43/66); после 2023 75.9% (22/29); нет нового минимума за 28 дней и цена выше через месяц только 48.5% (32/66) | 66 | +2.1% за 72ч | +6.2% (n=66) |
+| Индекс страха и жадности впервые ниже 15 при падении → покупаем по экстремальному страху → нет нового минимума за 28 дней и цена выше через месяц | 39.1% (9/23); цена выше через месяц 65.2%, но медиана +90д −9.2% | 23 | +2.4% за 30д | +0.8% (n=23) |
 | **Фильтры RSI и MACD** |  |  |  |  |
 | Фандинг перешёл из минуса в плюс и RSI < 30 → покупаем только с этим подтверждением → цена выше через месяц | 62.5% (5/8) | 8 | +1.1% за 30д | +1.9% (n=8) |
 | Фандинг перешёл из минуса в плюс и RSI < 35 → покупаем только с этим подтверждением → цена выше через месяц | 66.7% (10/15) | 15 | +2.7% за 30д | +3.5% (n=15) |
@@ -318,6 +319,19 @@ duration cell with n>=20 reaches conf28 >=55%. Sustained double
 volume says no new 72h low, not no new low in 28d. No live
 threshold change.
 
+Fear & Greed (`scripts/fear_greed.py`, round 27): alternative.me
+daily index 2018-2026, knife gate dedup 28d, conf28 = no new low
+28d + higher +30d, base rate on gate days 40.5%. First entry below
+10/15/20/25: conf28 33.3% (3/9), 39.1% (9/23), 35.7% (10/28),
+37.8% (14/37). Days in extreme fear 3/5/7/14: 27.6-50.0%, n<=29.
+Exit cross above 20/25: 29.6% (8/27), 38.5% (15/39). Rise +10/+20
+pts from 28d low: 36.1% (13/36), 25.8% (8/31). As a filter it
+hurts or does nothing: funding cross + F&G<25 conf28 40.0% (6/15)
+vs 48.5% (16/33) alone (dedup-28d daily entry), cumulative volume
+17h + F&G<25 48.1% (13/27) vs 48.4% (30/62). No rule reaches 60%
+with n>=20. Extreme fear is a coincident description of the fall,
+not an entry or attention signal. Reading Dec 7, 2026: 6.
+
 ## RSI / MACD as entry filters (`scripts/rsi_macd.py`)
 
 Daily RSI(14) / MACD(12,26,9) on Binance closes, value from the last
@@ -363,6 +377,7 @@ python3 scripts/brute_force.py         # all 2-3 feature combos, overfit guards 
 python3 scripts/lth_combos.py          # signals x LTH metrics (round 24)
 python3 scripts/threshold_sensitivity.py # untested-choice sensitivity (round 25)
 python3 scripts/volume_duration.py    # volume duration 1-72h (round 26)
+python3 scripts/fear_greed.py         # Fear & Greed thresholds/exits/combos (round 27)
 python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
 python3 scripts/cost_basis_chart.py  # price vs realized/LTH/STH cost basis
 python3 scripts/lth_history_chart.py  # price vs LTH, full history episodes
