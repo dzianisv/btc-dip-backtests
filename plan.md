@@ -62,7 +62,12 @@ price higher in a month. Variant: funding capitulation cross within
 
 - Source: Gate.io contract_stats daily OI, 2023-10-11..2026-12-07
   (1,154 days, one venue). Binance OI history API is geo-blocked
-  (451), Bybit returns 403 — short history means thin n.
+  (451), Bybit returns 403. Correction from the Dec 7 verification
+  rerun: Binance Vision daily metrics dumps
+  (`data.binance.vision/.../futures/um/daily/metrics/BTCUSDT/`) work
+  keyless back to 2020-09-01; the same rules on that longer history
+  are worse (USD 1d < −10%: 29.6% (8/27), holdout 36.4%; best
+  n≥20 cell 38.5%), so thin n was not hiding a signal.
 - Rules: OI in USD drops < −10% / −15% / −20% in 1 day, < −20% /
   −30% in 7 days; OI in BTC terms drops < −20% in 7 days; funding
   cross within 7 days after a 7-day OI drop < −20%.
@@ -85,8 +90,11 @@ new low and price higher in a month.
 - Rules: DVOL first cross above 80 / 100; DVOL fade (above 80 in
   prior 28 days, now below 70% of that maximum); DVOL spike +50%
   in 7 days.
-- Put-call skew: **data gap** — no keyless history (Deribit does not
-  serve expired instruments), not tested.
+- Put-call skew: **data gap** — no ready keyless history series,
+  not tested. (Deribit chart data does serve expired instruments,
+  so skew is reconstructable in principle, but last-trade closes are
+  stale/noisy exactly on volatile days; that reconstruction would
+  need its own validation before any number could be quoted.)
 
 ### H5. Stablecoin supply growth
 
@@ -103,10 +111,18 @@ higher in a month.
 Spot ETF inflows turn positive → institutional buying returns → we
 buy → expect no new low and price higher in a month.
 
-- **Data gap, not tested:** no keyless full history. Farside is an
-  HTML table behind user-agent blocking (a scrape, not an API); the
-  one keyless API found (xoomar) starts 2026-08-20 and covers
-  3 funds — too short to backtest.
+- Source: TFTC tracker `tftc.io/bitcoin-etf-flows/data.json`
+  (keyless, CC BY 4.0, daily net flow 2024-01-11..2026-12-04,
+  cross-checked against the CoinBoss keyless API — same dates, max
+  daily diff $3.6M). Farside itself is Cloudflare-blocked from this
+  VM; the xoomar API starts 2026-08-20, 3 funds — too short.
+  (Correction Dec 7: the original round called this a data gap;
+  the TFTC/CoinBoss histories existed and are now tested.)
+- Rules: first inflow session after ≥5 outflow sessions; 5-session
+  cumulative flow first cross >$500M / >$1B; inflow streak reaches
+  3 / 5 sessions. Entry lagged 1 calendar day (flow for a session
+  is published after the US close). All events are 2024+, so
+  holdout = overall; no true out-of-sample split exists.
 
 ### H7. Exchange netflows and active addresses
 
@@ -153,6 +169,11 @@ on events from 2023 onward.
 | Stablecoin supply growth 7d > 2% | 44.4% (12/27) | 55.6% | +1.2% | +12.3% | +6.4% | −5.1% | 33.3% (1/3) |
 | Stablecoin supply growth 30d > 2% | 61.5% (8/13) | 69.2% | +7.0% | +22.5% | +7.8% | −2.8% | 66.7% (4/6) |
 | Stablecoin supply growth 30d > 5% | 44.4% (4/9) | 55.6% | +1.2% | +6.4% | +6.4% | −12.7% | 0.0% (0/1) |
+| ETF first inflow after ≥5 outflow sessions | 25.0% (2/8) | 62.5% | +4.5% | +13.2% | +2.3% | −6.1% | = overall |
+| ETF 5-session cumulative flow first cross >$500M | 42.9% (6/14) | 71.4% | +4.9% | +9.5% | +8.8% | −5.2% | = overall |
+| ETF 5-session cumulative flow first cross >$1B | 33.3% (3/9) | 55.6% | +0.2% | +4.5% | +9.6% | −3.5% | = overall |
+| ETF inflow streak reaches 3 sessions | 53.3% (8/15) | 73.3% | +4.2% | +9.8% | +7.2% | −5.8% | = overall |
+| ETF inflow streak reaches 5 sessions | 63.6% (7/11) | 81.8% | +4.5% | +12.5% | +11.8% | −7.3% | = overall |
 | Net exchange outflow >2× 30d median \|net\| | 43.5% (30/69) | 59.4% | +2.2% | −2.9% | +7.1% | −5.5% | 34.6% (9/26) |
 | Net exchange outflow >3× 30d median \|net\| | 36.5% (19/52) | 50.0% | +0.1% | +3.4% | +7.9% | −5.9% | 27.3% (6/22) |
 | 7d cumulative net outflow > 0 (first day) | 45.5% (30/66) | 62.1% | +4.1% | −3.1% | +6.9% | −5.4% | 41.7% (10/24) |
@@ -169,8 +190,9 @@ on events from 2023 onward.
 - **H2 Open-interest reset — does not clear the bar.** Best cell
   45.5% (5/11); deeper/longer drops are 20–50% at n=1–9. Adding a
   funding cross after the OI drop hurts: 20.0% (1/5) vs 48.3%
-  (14/29) for the cross alone in this scoring. Gate-only history
-  from 2023-10 keeps n thin either way.
+  (14/29) for the cross alone in this scoring. On Binance Vision
+  OI back to 2020-09 the same rules are worse (best n≥20 cell
+  38.5%); an OI flush describes the fall, it does not end it.
 - **H3 Long liquidations flush — dead.** 34.8% (8/23) at >3×,
   20.0% (4/20) at >5×: bigger flush, worse outcome. A liquidation
   spike describes the fall, it does not end it.
@@ -181,16 +203,27 @@ on events from 2023 onward.
   is 61.5% (8/13), holdout 66.7% (4/6), missed +7.8% — above 60%
   but n=13, below the n≥20 bar. Faster windows are worse
   (37.5–44.4%), and +5%/30d drops to 44.4% (4/9).
-- **H6 ETF flows — not tested, data gap** (no keyless full history).
+- **H6 ETF flows — does not clear the bar.** First inflow after an
+  outflow flush is the worst cell, 25.0% (2/8). Confirmation
+  improves with streak length (3 sessions 53.3% (8/15), 5 sessions
+  63.6% (7/11)) but arrives late, missed +11.8% — candidate only,
+  same late-confirmation class as interest-returned. Bigger 5-day
+  money is worse ($500M 42.9% → $1B 33.3%). History starts 2024,
+  so n≥20 is unreachable for this family yet.
 - **H7 Exchange netflows / active addresses — does not clear the
   bar.** Net outflows 36.5–45.5% at n=52–69, holdouts 27.3–41.7%.
   Active addresses >1.5× fired twice in the whole history.
 
 ## Conclusion
 
-Nothing clears the bar (conf28 ≥ 60%, n ≥ 20, holdout ≥ 55%). Two
-61.5% cells at n=13 — stablecoin supply +2%/30d and Coinbase daily
-volume >3× on an up day — are candidates to watch, not signals.
+Nothing clears the bar (conf28 ≥ 60%, n ≥ 20, holdout ≥ 55%). Three
+small-n cells above 60% — stablecoin supply +2%/30d and Coinbase
+daily volume >3× on an up day (both 61.5%, n=13) and ETF inflow
+streak of 5 sessions (63.6%, n=11) — are candidates to watch, not
+signals. Independent per-family verification reruns on 2026-12-07
+reproduced every number in the table exactly; the corrections were
+the H2 Binance-dump history, the H4 skew wording, and H6 ETF flows
+moving from "data gap" to tested.
 No live alert changes. Entry stays DCA by calendar at depth; the
 knife still forbids lump sum; funding cross includes attention;
 interest-returned confirms late on a small sample.
