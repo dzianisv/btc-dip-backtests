@@ -6,14 +6,15 @@ and how to deploy cash into a dip. Companion repo to the article
 
 Every script is stdlib-only Python 3, keyless, and downloads its own data
 (cached in `~/.cache/btc-dip-backtests/`). No API keys anywhere.
-`scripts/flow_trend.py` (round 29) also needs numpy and pandas, and caches
-under `~/.cache/btc-flow-trend/` so it does not collide with `binance_daily.json`.
+`scripts/flow_trend.py` (round 29) and `scripts/cvdd_bottom.py` (round 30) also need numpy
+and pandas, and cache under `~/.cache/btc-flow-trend/` and `~/.cache/btc-cvdd/` so they do not
+collide with `binance_daily.json`.
 
 ## TLDR
 
 ### Что проверяли
 
-29 раундов гипотез: положение закрытия внутри недельного, дневного и часового диапазона; «интерес вернулся» — неделя в верхней трети плюс дешёвая зона; фандинг — капитуляция шортов и толпа в лонгах; премия Coinbase; всплеск объёма, его длительность и суммарный объём; фильтры RSI и MACD; комбинации сигналов и брутфорс 4 060 пар и троек признаков; комбинации с долгосрочными держателями; индекс страха и жадности; объём и доля Coinbase, сброс открытого интереса, ликвидации лонгов, DVOL, рост предложения стейблкоинов, оттоки с бирж и активные адреса; уровни realized price, LTH, STH и value zone; способы входа — лестница, DCA, одна сумма и ожидание подтверждения; денежные потоки ETF, бирж и стейблкоинов как признак смены тренда.
+30 раундов гипотез: положение закрытия внутри недельного, дневного и часового диапазона; «интерес вернулся» — неделя в верхней трети плюс дешёвая зона; фандинг — капитуляция шортов и толпа в лонгах; премия Coinbase; всплеск объёма, его длительность и суммарный объём; фильтры RSI и MACD; комбинации сигналов и брутфорс 4 060 пар и троек признаков; комбинации с долгосрочными держателями; индекс страха и жадности; объём и доля Coinbase, сброс открытого интереса, ликвидации лонгов, DVOL, рост предложения стейблкоинов, оттоки с бирж и активные адреса; уровни realized price, LTH, STH и value zone; способы входа — лестница, DCA, одна сумма и ожидание подтверждения; денежные потоки ETF, бирж и стейблкоинов как признак смены тренда.
 
 ### Что сработало
 
@@ -32,7 +33,7 @@ under `~/.cache/btc-flow-trend/` so it does not collide with `binance_daily.json
 
 Премия Coinbase около 48%; один час объёма больше 2× — 42.7%; день в верхней трети — 40.4%; RSI и MACD как фильтры не улучшают сигналы; комбинации не дают выше 60% при n≥20; брутфорс 4 060 комбинаций не нашёл хорошего набора; комбинации с LTH — 0 из 54; индекс страха и жадности: лучший порог ниже 15 даёт нет нового минимума за 28 дней и цену выше через месяц только в 39.1% случаев (9/23), хуже базы падения 40.5%. Новые идеи раунда 28 — объём и доля Coinbase, сброс открытого интереса, ликвидации, DVOL, рост стейблкоинов, оттоки с бирж — ни одна не даёт 60% при n≥20; лучшие ячейки 61.5% при n=13 каждая (рост стейблкоинов за 30 дней больше 2% и дневной объём Coinbase больше 3×). Раунд 29 — те же потоки (нетто ETF, нетто бирж, рост USDT+USDC) как признак смены тренда, а не покупки в падении: ни одно правило не обходит базу при достаточном n; лучший кандидат — 4-недельный рост стейблкоинов впервые становится положительным, верное направление за 4 недели в 77% случаев против базы 54% (n=13).
 
-## Полная таблица гипотез: аудит
+## Полная таблица гипотез: аудит Раунд 30 — CVDD (линия «дна» Willy Woo): цена закрылась ниже неё впервые 2026-12-04; прошлые дна (2015, 2018, 2022) подошли к ней на 4–14%, и после захода в зону 1.1–1.3×CVDD рост был через 12/26/52 недели, но событий всего 2–6 (максимум 11 у перцентильных правил), так что планка 75% при n≥20 не достижима и не пройдена.
 
 Одна таблица, у каждой строки одни и те же метрики. Confidence — % случаев, где исход совпал с гипотезой; для способов входа гипотеза — «через 180 дней в плюсе», confidence — доля эпизодов, закончившихся в плюсе (стоимость с учётом невложенного кэша, $100 000). n — число случаев или эпизодов. Медианный результат — медиана изменения цены в окне строки; для способов входа — медиана изменения стоимости. Пропущенный рост — медиана входа относительно минимума закрытия за 28 дней до сигнала (Binance, дневные закрытия): сколько отскока уже случилось, пока сигнал подтверждался; для способов входа — средняя цена входа относительно минимума эпизода и вложенная доля суммы. Таблица печатается скриптами `scripts/tldr_table.py` (сигналы, фильтры, способы входа) и `scripts/combos.py` (строки комбинаций) и `scripts/volume_duration.py` (строка суммарного объёма).
 
@@ -370,6 +371,24 @@ negative -> fwd 4w -1.8% (up 46%, n=112) vs positive +5.8% (up 57%,
 n=323). Week ending 2026-12-04: Stage 4, six-week ETF outflow
 streak (2 precedents), stablecoin supply contracting. No flow alert.
 
+CVDD as a buy signal (`scripts/cvdd_bottom.py`, round 30; write-up and
+tables in [`cvdd_bottom.md`](cvdd_bottom.md)): Willy Woo's Cumulative
+Value-Days Destroyed (cumulative coin-days-destroyed x price over market
+age x 6,000,000; Bitview `cvdd`/`price_close`, CC BY 4.0, 2010-12 to now;
+BGeometrics' free tier only has 4 years and a different scale). Weekly
+Sunday close, first crossing, 4-week dedup, base-rate control, binomial p,
+pre/post 2023. 8 rules: touch (close <= CVDD), zone entries at 1.10/1.20/
+1.30 x CVDD, ratio below its expanding 5th/10th percentile, and zone +
+close above the 10-week MA. 30 scored cells. Nothing clears the bar (75%,
+n>=20, holding OOS): the largest n is 11 and the three real cycle bottoms
+(2015, 2018, 2022) only came within 14%/10%/4% of CVDD, never below it. Zone
+entries are 100% on 2-6 events (p 0.05-0.47), the percentile rules are at
+base rate out to 26 weeks (50-60% vs 56-63%) with -45...-56% drawdowns
+before the bar. Pattern, not tested edge: the constant was calibrated on old
+lows. Week ending 2026-12-06: ratio 0.919, first weekly close below CVDD in
+the history (low 0.866 on 2026-12-05); touch/Z10/Z20 fired, close still
+below its 10-week MA (Stage 4). No precedent for a close below the line.
+
 ## RSI / MACD as entry filters (`scripts/rsi_macd.py`)
 
 Daily RSI(14) / MACD(12,26,9) on Binance closes, value from the last
@@ -418,6 +437,7 @@ python3 scripts/volume_duration.py    # volume duration 1-72h (round 26)
 python3 scripts/fear_greed.py         # Fear & Greed thresholds/exits/combos (round 27)
 python3 scripts/new_ideas.py          # Coinbase vol/share, OI, liq, DVOL, stablecoins, flows (round 28)
 python3 scripts/flow_trend.py         # ETF, exchange, stablecoin flows as trend change (round 29; needs numpy, pandas)
+python3 scripts/cvdd_bottom.py        # CVDD touch / zone / percentile as buy signal (round 30; needs numpy, pandas)
 python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
 python3 scripts/cost_basis_chart.py  # price vs realized/LTH/STH cost basis
 python3 scripts/lth_history_chart.py  # price vs LTH, full history episodes
@@ -549,3 +569,6 @@ at the current −54%. Regenerate with
 - `data/flow_trend_events.json` — round 29 per-signal event study
   (regenerated by `scripts/flow_trend.py`).
 - `data/flow_trend_summary.txt` — stdout of that run, 2026-12-09.
+- `data/cvdd_events.json` — round 30 per-rule CVDD events and results
+  (regenerated by `scripts/cvdd_bottom.py`).
+- `data/cvdd_summary.txt` — stdout of that run, 2026-12-09.

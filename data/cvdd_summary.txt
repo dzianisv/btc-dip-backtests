@@ -1,0 +1,121 @@
+Round 30 - CVDD as a buy signal. Run 2026-12-09 05:03 local
+
+== Data checks
+  Bitview CVDD 2010-12-07..2026-12-08 (5846 days), price_close 2010-08-16..2026-12-08
+  Daily-return correlation vs Binance when shifting Bitview dates by -2..+2 days: -2d 0.041, -1d 0.015, +0d 0.945, +1d -0.030, +2d 0.023
+  Bitview vs Binance close, median abs diff 0.25% (3401 days) -> Bitview price used for everything (same price Bitview's CVDD uses).
+  BGeometrics free CVDD (2022-12-09..2026-12-08): scale is 0.29x Woo's CVDD at the end (not used), log-change corr 0.99.
+  Closest approach of the daily close to CVDD around each cycle low (price / CVDD):
+    2011-12 low    min 1.424 on 2011-11-18  (price $2, CVDD $2)
+    2015-01 low    min 1.138 on 2015-01-14  (price $177, CVDD $155)
+    2018-12 low    min 1.100 on 2018-12-14  (price $3,218, CVDD $2,925)
+    2022-11 low    min 1.044 on 2022-11-21  (price $15,731, CVDD $15,070)
+    2025-26 cycle  min 0.866 on 2026-12-05  (price $42,779, CVDD $49,411)
+  Daily closes at or below CVDD, all history: 5 days, first 2026-12-04, last 2026-12-08 -> episodes: 2026-12-04..2026-12-08
+
+== Sample: weekly Sunday closes 2013-01-06..2026-12-06 (727 weeks); split 2023-01-01
+
+== Results per signal (events = first week the rule turns true, 4-week dedup)
+   hit = % of events up at +h weeks (k/n); base = share of ALL weeks up; p = exact binomial vs base (one-sided)
+
+T0   close <= CVDD (touch)   events 1  (weeks in state 1)
+   h   n   hit(k/n)       base   median    DDmed  DDworst    p       | pre-2023 hit(n)   post-2023 hit(n)  | all-weeks-in-state hit
+   4w  0   no events
+   8w  0   no events
+  12w  0   no events
+  26w  0   no events
+  52w  0   no events
+
+Z10  close <= 1.10 x CVDD   events 3  (weeks in state 5)
+   h   n   hit(k/n)       base   median    DDmed  DDworst    p       | pre-2023 hit(n)   post-2023 hit(n)  | all-weeks-in-state hit
+   4w   2  100% ( 2/2 )    56%   +23.7%     -2%     -4%  0.311   | 100% ( 1/1 )  100% ( 1/1 )  | 100% of 4
+   8w   2  100% ( 2/2 )    57%   +22.5%     -2%     -4%  0.325   | 100% ( 1/1 )  100% ( 1/1 )  | 100% of 4
+  12w   2  100% ( 2/2 )    57%   +54.4%     -2%     -4%  0.330   | 100% ( 1/1 )  100% ( 1/1 )  | 100% of 4
+  26w   2  100% ( 2/2 )    63%   +74.2%     -2%     -4%  0.392   | 100% ( 1/1 )  100% ( 1/1 )  | 100% of 4
+  52w   2  100% ( 2/2 )    69%  +140.8%     -2%     -4%  0.470   | 100% ( 1/1 )  100% ( 1/1 )  | 100% of 4
+
+Z20  close <= 1.20 x CVDD   events 3  (weeks in state 15)
+   h   n   hit(k/n)       base   median    DDmed  DDworst    p       | pre-2023 hit(n)   post-2023 hit(n)  | all-weeks-in-state hit
+   4w   2  100% ( 2/2 )    56%    +6.5%     +2%     -4%  0.311   | 100% ( 2/2 )     -     | 86% of 14
+   8w   2  100% ( 2/2 )    57%    +8.3%     +0%     -4%  0.325   | 100% ( 2/2 )     -     | 100% of 14
+  12w   2  100% ( 2/2 )    57%   +30.6%     +0%     -4%  0.330   | 100% ( 2/2 )     -     | 100% of 14
+  26w   2  100% ( 2/2 )    63%  +121.7%     +0%     -4%  0.392   | 100% ( 2/2 )     -     | 100% of 14
+  52w   2  100% ( 2/2 )    69%  +123.0%     +0%     -4%  0.470   | 100% ( 2/2 )     -     | 100% of 14
+
+Z30  close <= 1.30 x CVDD   events 6  (weeks in state 25)
+   h   n   hit(k/n)       base   median    DDmed  DDworst    p       | pre-2023 hit(n)   post-2023 hit(n)  | all-weeks-in-state hit
+   4w   5  100% ( 5/5 )    56%    +4.5%     -4%    -10%  0.054   | 100% ( 4/4 )  100% ( 1/1 )  | 91% of 22
+   8w   5   60% ( 3/5 )    57%    +3.6%     -4%    -16%  0.630   |  50% ( 2/4 )  100% ( 1/1 )  | 86% of 22
+  12w   5   80% ( 4/5 )    57%   +36.6%     -4%    -16%  0.295   |  75% ( 3/4 )  100% ( 1/1 )  | 91% of 22
+  26w   4  100% ( 4/4 )    63%   +88.2%     -7%    -16%  0.154   | 100% ( 4/4 )     -     | 100% of 21
+  52w   4  100% ( 4/4 )    69%  +118.2%     -7%    -16%  0.221   | 100% ( 4/4 )     -     | 100% of 21
+
+P05  ratio <= expanding 5th pct   events 12  (weeks in state 88)
+   h   n   hit(k/n)       base   median    DDmed  DDworst    p       | pre-2023 hit(n)   post-2023 hit(n)  | all-weeks-in-state hit
+   4w  11   55% ( 6/11)    56%    +0.4%     -7%    -45%  0.652   |  44% ( 4/9 )  100% ( 2/2 )  | 65% of 84
+   8w  11   55% ( 6/11)    57%    +0.2%     -7%    -45%  0.684   |  44% ( 4/9 )  100% ( 2/2 )  | 65% of 84
+  12w  11   55% ( 6/11)    57%    +5.7%     -8%    -45%  0.695   |  44% ( 4/9 )  100% ( 2/2 )  | 68% of 84
+  26w  10   50% ( 5/10)    63%    +2.3%    -20%    -53%  0.874   |  56% ( 5/9 )    0% ( 0/1 )  | 78% of 78
+  52w   9   89% ( 8/9 )    69%   +53.7%    -19%    -53%  0.172   |  89% ( 8/9 )     -     | 96% of 77
+
+P10  ratio <= expanding 10th pct   events 11  (weeks in state 129)
+   h   n   hit(k/n)       base   median    DDmed  DDworst    p       | pre-2023 hit(n)   post-2023 hit(n)  | all-weeks-in-state hit
+   4w  10   60% ( 6/10)    56%    +0.6%     -7%    -19%  0.524   |  33% ( 2/6 )  100% ( 4/4 )  | 62% of 125
+   8w  10   60% ( 6/10)    57%    +1.7%     -7%    -19%  0.557   |  33% ( 2/6 )  100% ( 4/4 )  | 60% of 125
+  12w  10   60% ( 6/10)    57%   +12.8%     -9%    -27%  0.569   |  50% ( 3/6 )   75% ( 3/4 )  | 61% of 125
+  26w  10   60% ( 6/10)    63%   +16.0%    -18%    -56%  0.697   |  67% ( 4/6 )   50% ( 2/4 )  | 73% of 115
+  52w   7   86% ( 6/7 )    69%   +75.2%    -19%    -56%  0.300   |  83% ( 5/6 )  100% ( 1/1 )  | 92% of 107
+
+Z10W Z10 and close > 10w MA   events 0  (weeks in state 0)
+   h   n   hit(k/n)       base   median    DDmed  DDworst    p       | pre-2023 hit(n)   post-2023 hit(n)  | all-weeks-in-state hit
+   4w  0   no events
+   8w  0   no events
+  12w  0   no events
+  26w  0   no events
+  52w  0   no events
+
+Z30W Z30 and close > 10w MA   events 1  (weeks in state 3)
+   h   n   hit(k/n)       base   median    DDmed  DDworst    p       | pre-2023 hit(n)   post-2023 hit(n)  | all-weeks-in-state hit
+   4w   1  100% ( 1/1 )    56%    +7.5%     -2%     -2%  0.557   | 100% ( 1/1 )     -     | 100% of 3
+   8w   1  100% ( 1/1 )    57%   +42.0%     -2%     -2%  0.570   | 100% ( 1/1 )     -     | 100% of 3
+  12w   1  100% ( 1/1 )    57%   +57.1%     -2%     -2%  0.575   | 100% ( 1/1 )     -     | 100% of 3
+  26w   1  100% ( 1/1 )    63%  +214.5%     -2%     -2%  0.626   | 100% ( 1/1 )     -     | 100% of 3
+  52w   1  100% ( 1/1 )    69%  +177.0%     -2%     -2%  0.686   | 100% ( 1/1 )     -     | 100% of 3
+
+== Event dates and outcomes (first 3 rules shown in full; every rule is in data/cvdd_events.json)
+T0   close <= CVDD (touch)
+   2026-12-06  close $  46,229  CVDD $ 50,288  ratio 0.92  4w   n/a  8w   n/a  12w   n/a  26w   n/a  52w   n/a
+
+Z10  close <= 1.10 x CVDD
+   2022-11-13  close $  16,381  CVDD $ 14,992  ratio 1.09  4w +4%  8w +4%  12w +40%  26w +64%  52w +127%
+   2023-01-01  close $  16,595  CVDD $ 15,177  ratio 1.09  4w +43%  8w +41%  12w +69%  26w +84%  52w +155%
+   2026-12-06  close $  46,229  CVDD $ 50,288  ratio 0.92  4w   n/a  8w   n/a  12w   n/a  26w   n/a  52w   n/a
+
+Z20  close <= 1.20 x CVDD
+   2018-12-16  close $   3,235  CVDD $  2,925  ratio 1.11  4w +9%  8w +13%  12w +21%  26w +179%  52w +119%
+   2022-11-13  close $  16,381  CVDD $ 14,992  ratio 1.09  4w +4%  8w +4%  12w +40%  26w +64%  52w +127%
+   2026-12-06  close $  46,229  CVDD $ 50,288  ratio 0.92  4w   n/a  8w   n/a  12w   n/a  26w   n/a  52w   n/a
+
+Z30W Z30 and close > 10w MA
+   2019-02-10  close $   3,653  CVDD $  2,975  ratio 1.23  4w +7%  8w +42%  12w +57%  26w +215%  52w +177%
+
+== Verdict vs Den's bar (hit >=75%, n>=20, OOS half also >=75%)
+  Clears the bar: NONE
+  Best cells with n>=20: none (no rule reaches n=20)
+  Largest n at any horizon: 11
+  Variants tried: 8 event rules x 5 horizons = 30 scored cells (plus pre/post splits). Expect ~1.5 cells with p<0.05 by chance; found 0: []. Bonferroni threshold p<0.0017.
+  The rules overlap heavily (T0 is inside Z10 inside Z20 inside Z30; P05/P10 are the same weeks), so they are not independent tests, and the same 3-4 cycle lows drive every event.
+
+== Current state
+  Latest full UTC day 2026-12-08: BTC $47,375, CVDD $50,427, price/CVDD 0.939 (-6.1% vs CVDD)
+  Last weekly Sunday close 2026-12-06: BTC $46,229, CVDD $50,288, ratio 0.919, 10w MA $71,601 -> close below 10w MA
+   T0   close <= CVDD (touch)           true now: YES  event this week: YES  last event: 2026-12-06
+   Z10  close <= 1.10 x CVDD            true now: YES  event this week: YES  last event: 2026-12-06
+   Z20  close <= 1.20 x CVDD            true now: YES  event this week: YES  last event: 2026-12-06
+   Z30  close <= 1.30 x CVDD            true now: YES  event this week: no   last event: 2026-11-22
+   P05  ratio <= expanding 5th pct      true now: YES  event this week: no   last event: 2026-11-15
+   P10  ratio <= expanding 10th pct     true now: YES  event this week: no   last event: 2026-11-15
+   Z10W Z10 and close > 10w MA          true now: no   event this week: no   last event: None
+   Z30W Z30 and close > 10w MA          true now: no   event this week: no   last event: 2019-02-10
+  Expanding ratio percentile thresholds now: 5th 1.37, 10th 1.48
+  Lowest daily ratio ever: 0.866 on 2026-12-05; lowest before the first close below CVDD (2026-12-04): 1.044
