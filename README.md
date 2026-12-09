@@ -6,12 +6,14 @@ and how to deploy cash into a dip. Companion repo to the article
 
 Every script is stdlib-only Python 3, keyless, and downloads its own data
 (cached in `~/.cache/btc-dip-backtests/`). No API keys anywhere.
+`scripts/flow_trend.py` (round 29) also needs numpy and pandas, and caches
+under `~/.cache/btc-flow-trend/` so it does not collide with `binance_daily.json`.
 
 ## TLDR
 
 ### Что проверяли
 
-28 раундов гипотез: положение закрытия внутри недельного, дневного и часового диапазона; «интерес вернулся» — неделя в верхней трети плюс дешёвая зона; фандинг — капитуляция шортов и толпа в лонгах; премия Coinbase; всплеск объёма, его длительность и суммарный объём; фильтры RSI и MACD; комбинации сигналов и брутфорс 4 060 пар и троек признаков; комбинации с долгосрочными держателями; индекс страха и жадности; объём и доля Coinbase, сброс открытого интереса, ликвидации лонгов, DVOL, рост предложения стейблкоинов, оттоки с бирж и активные адреса; уровни realized price, LTH, STH и value zone; способы входа — лестница, DCA, одна сумма и ожидание подтверждения.
+29 раундов гипотез: положение закрытия внутри недельного, дневного и часового диапазона; «интерес вернулся» — неделя в верхней трети плюс дешёвая зона; фандинг — капитуляция шортов и толпа в лонгах; премия Coinbase; всплеск объёма, его длительность и суммарный объём; фильтры RSI и MACD; комбинации сигналов и брутфорс 4 060 пар и троек признаков; комбинации с долгосрочными держателями; индекс страха и жадности; объём и доля Coinbase, сброс открытого интереса, ликвидации лонгов, DVOL, рост предложения стейблкоинов, оттоки с бирж и активные адреса; уровни realized price, LTH, STH и value zone; способы входа — лестница, DCA, одна сумма и ожидание подтверждения; денежные потоки ETF, бирж и стейблкоинов как признак смены тренда.
 
 ### Что сработало
 
@@ -28,7 +30,7 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 
 ### Что не сработало
 
-Премия Coinbase около 48%; один час объёма больше 2× — 42.7%; день в верхней трети — 40.4%; RSI и MACD как фильтры не улучшают сигналы; комбинации не дают выше 60% при n≥20; брутфорс 4 060 комбинаций не нашёл хорошего набора; комбинации с LTH — 0 из 54; индекс страха и жадности: лучший порог ниже 15 даёт нет нового минимума за 28 дней и цену выше через месяц только в 39.1% случаев (9/23), хуже базы падения 40.5%. Новые идеи раунда 28 — объём и доля Coinbase, сброс открытого интереса, ликвидации, DVOL, рост стейблкоинов, оттоки с бирж — ни одна не даёт 60% при n≥20; лучшие ячейки 61.5% при n=13 каждая (рост стейблкоинов за 30 дней больше 2% и дневной объём Coinbase больше 3×).
+Премия Coinbase около 48%; один час объёма больше 2× — 42.7%; день в верхней трети — 40.4%; RSI и MACD как фильтры не улучшают сигналы; комбинации не дают выше 60% при n≥20; брутфорс 4 060 комбинаций не нашёл хорошего набора; комбинации с LTH — 0 из 54; индекс страха и жадности: лучший порог ниже 15 даёт нет нового минимума за 28 дней и цену выше через месяц только в 39.1% случаев (9/23), хуже базы падения 40.5%. Новые идеи раунда 28 — объём и доля Coinbase, сброс открытого интереса, ликвидации, DVOL, рост стейблкоинов, оттоки с бирж — ни одна не даёт 60% при n≥20; лучшие ячейки 61.5% при n=13 каждая (рост стейблкоинов за 30 дней больше 2% и дневной объём Coinbase больше 3×). Раунд 29 — те же потоки (нетто ETF, нетто бирж, рост USDT+USDC) как признак смены тренда, а не покупки в падении: ни одно правило не обходит базу при достаточном n; лучший кандидат — 4-недельный рост стейблкоинов впервые становится положительным, верное направление за 4 недели в 77% случаев против базы 54% (n=13).
 
 ## Полная таблица гипотез: аудит
 
@@ -348,6 +350,26 @@ flush 34.8%/20.0%, DVOL cross 80 20.0%. Data gaps: ETF flows
 xoomar API from 2026-08-20, 3 funds), put-call skew (no keyless
 history). No live change.
 
+Money flows as trend change (`scripts/flow_trend.py`, round 29;
+write-up and tables in [`flow_trend.md`](flow_trend.md)): the same
+US spot ETF net flows, exchange netflows and USDT+USDC supply
+growth as round 28, scored as Weinstein stage-turn callers instead
+of dip entries. First crossing, 4-week dedup, 1-day lag, right-way
+rate vs the base rate, permutation p, turn precision and recall,
+holdout. 28 variants. None clears the bar (right-way clearly above
+base, n>=20, p<0.05 after the variant count, both halves). The two
+p<0.05 cells are the chance count: ETF weekly outflow z<-1.5 as a
+bear signal (p4=0.02, n=9, 0/3 then 5/6) and an exchange
+inflow-streak bear read (p12=0.03, n=18, OOS 1/5). Best candidate:
+stablecoin 4-week growth flipping positive, 77% right at 4w vs 54%
+base, turn precision 31% vs 12%, both halves (3/4, 7/9), but n=13
+and mean-return p=0.28 — same class as round 28's stablecoin
++2%/30d cell. ETF flows follow price; exchange netflows sit within
+about 7pp of base. State, not a turn call: 4-week stablecoin growth
+negative -> fwd 4w -1.8% (up 46%, n=112) vs positive +5.8% (up 57%,
+n=323). Week ending 2026-12-04: Stage 4, six-week ETF outflow
+streak (2 precedents), stablecoin supply contracting. No flow alert.
+
 ## RSI / MACD as entry filters (`scripts/rsi_macd.py`)
 
 Daily RSI(14) / MACD(12,26,9) on Binance closes, value from the last
@@ -395,6 +417,7 @@ python3 scripts/threshold_sensitivity.py # untested-choice sensitivity (round 25
 python3 scripts/volume_duration.py    # volume duration 1-72h (round 26)
 python3 scripts/fear_greed.py         # Fear & Greed thresholds/exits/combos (round 27)
 python3 scripts/new_ideas.py          # Coinbase vol/share, OI, liq, DVOL, stablecoins, flows (round 28)
+python3 scripts/flow_trend.py         # ETF, exchange, stablecoin flows as trend change (round 29; needs numpy, pandas)
 python3 scripts/charts.py --out charts # audit charts (needs matplotlib)
 python3 scripts/cost_basis_chart.py  # price vs realized/LTH/STH cost basis
 python3 scripts/lth_history_chart.py  # price vs LTH, full history episodes
@@ -523,3 +546,6 @@ at the current −54%. Regenerate with
   loc, run length, new-low flag, +30d/+90d returns.
 - `data/allocation_episodes.csv` — all 10 episodes × strategies: deployed,
   average entry, value at +90d/+180d.
+- `data/flow_trend_events.json` — round 29 per-signal event study
+  (regenerated by `scripts/flow_trend.py`).
+- `data/flow_trend_summary.txt` — stdout of that run, 2026-12-09.
