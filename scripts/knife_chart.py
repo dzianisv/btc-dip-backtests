@@ -9,8 +9,10 @@ and scripts/knife_conditions.py (round 19 conditions), Binance
 
 Key distinction: the 87.4% is "a new low prints sometime in 28 days".
 In 60 of 87 cases it prints in the first 7 days. Once it has printed,
-ANOTHER low in days 8-28 is 53.3% — a different question with a
-different answer.
+ANOTHER low in days 8-28 is 47.1% first-in-cluster — a different question
+with a different answer. (Dec 13, 2026 correction: the pooled 53.3% /
+60.9% double-counted overlapping cases from the same falls; first case
+per fall only.)
 
 Usage: python3 scripts/knife_chart.py [--out charts/knife_probabilities.png]
 Prints the markdown table, writes the bar chart (needs matplotlib).
@@ -31,9 +33,9 @@ ROWS = [
     ("Длительность и дешевизна", "Падение идёт 6+ недель", 86.0, 49, 57, +1.9),
     ("Длительность и дешевизна", "Биткоин дешёвый, зона ≥2/4", 77.8, 7, 9, +7.3),
     ("Длительность и дешевизна", "Цена ниже стоимости LTH", 75.0, 6, 8, +8.9),
-    ("Минимум уже напечатался", "Ещё один минимум, дни 8–28", 53.3, 32, 60, +2.0),
-    ("Минимум уже напечатался", "Ещё один минимум, дни 8–56", 62.7, 37, 59, +2.1),
-    ("Минимум уже напечатался", "Глубина <−45% и минимум был, дни 8–28", 60.9, 14, 23, +2.2),
+    ("Минимум уже напечатался", "Ещё один минимум, дни 8–28, первый в каждом падении", 47.1, 8, 17, +7.4),
+    ("Минимум уже напечатался", "Ещё один минимум, дни 8–56, первый в каждом падении", 52.9, 9, 17, +7.4),
+    ("Минимум уже напечатался", "Глубина <−45% и минимум был, дни 8–28, первый в каждом падении", 37.5, 3, 8, +15.4),
 ]
 
 
@@ -60,7 +62,7 @@ def chart(path):
     colors = ["#c0392b" if p >= 75 else "#e67e22" if p >= 60 else "#7f8c8d"
               for p in probs]
 
-    fig, ax = plt.subplots(figsize=(11, 7.5))
+    fig, ax = plt.subplots(figsize=(13, 7.5))
     y = range(len(ROWS))[::-1]
     bars = ax.barh(list(y), probs, color=colors, height=0.62)
     for bar, (_, _, p, hits, n, _) in zip(bars, ROWS):
@@ -73,16 +75,17 @@ def chart(path):
     ax.text(50, len(ROWS) - 0.3, " 50% — монетка", fontsize=9, va="bottom")
     ax.set_yticks(list(y))
     ax.set_yticklabels(labels, fontsize=9)
-    ax.set_xlim(0, 118)
+    ax.set_xlim(0, 124)
     ax.set_xlabel("Вероятность нового минимума, % случаев", fontsize=10)
-    ax.set_title("Неделя закрылась в нижней трети диапазона при падении (нож):\n"
+    ax.set_title("Неделя в нижней трети при падении (нож):\n"
                  "вероятность нового минимума по условиям, Binance 2017–2026",
                  fontsize=12)
     ax.grid(axis="x", alpha=0.3)
     ax.set_axisbelow(True)
     fig.text(0.01, 0.005,
              "Штриховка — маленькая выборка, n<20. 87.4% — минимум напечатается за 28 дней; "
-             "если он уже напечатался в первую неделю,\nещё один минимум в дни 8–28 — 53.3%. "
+             "если он уже напечатался в первую неделю,\nещё один минимум в дни 8–28 — 47.1% "
+             "первый в каждом падении (37.5% на глубине ниже −45%) — монетка. "
              "Источник: scripts/knife.py, scripts/knife_conditions.py.",
              fontsize=8, color="#555555")
     fig.tight_layout(rect=(0, 0.045, 1, 1))
