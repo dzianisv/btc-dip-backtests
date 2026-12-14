@@ -181,7 +181,7 @@ Knife probability by condition (`scripts/knife_conditions.py`,
 Depth, duration and cheapness barely move the rate. What moves it:
 whether the predicted low already printed. 87.4% is "a new low
 within 28 days", and in 60 of 87 cases it prints in the first week;
-once it has printed, ANOTHER low in days 8–28 is first-in-cluster 47.1% (8/17), 37.5% (3/8) deep — a coin flip (Wilson 95% 26–69% / 14–69%). The rate is conditional on the early low having printed in days 1–7 and the fall surviving to day 8.
+once it has printed, ANOTHER low in days 8–28 is first-in-cluster 47.1% (8/17), 37.5% (3/8) deep — a coin flip (Wilson 95% 26–69% / 14–69%). The rate is conditional on the early low having printed in days 1–7 and the fall surviving to day 8. Addendum (Dec 14, 2026): `~/workspace/goals/coinbase-premium-buy-volume-watch-btc/hidden_files/uptrend-backtest-crypto-r19-addendum-2026-12-14.md` — method, Bitstamp cross-check (56.0% / 36.4% deep) and limits; the pooled 53.3% / 60.9% in the original r19 report are superseded.
 
 | Условие | Вероятность нового минимума | n | Медиана +30д |
 |---|---|---|---|
