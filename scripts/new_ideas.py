@@ -15,15 +15,23 @@ Ideas and keyless sources:
    combined with funding capitulation cross within 7d.
    Binance OI history API is geo-blocked (451) and its public
    dumps are per-day zips; Bybit 403. Short history = thin n.
+   (Dec 7 verification, see plan.md: Binance Vision daily metrics
+   dumps back to 2020-09-01 give 1d OI drop <-10% 29.6% (8/27),
+   best n>=20 cell 38.5% — family dead on a proper sample.)
 3. Long liquidations flush: same Gate.io series (long_liq_usd),
    spike vs trailing 30d median. Same short-history caveat.
-4. Options: Deribit DVOL daily spike/fade. Put-call skew has no
-   keyless history (expired instruments) = data gap.
+4. Options: Deribit DVOL daily spike/fade. Put-call skew: no ready
+   keyless history series, but Deribit chart data serves expired
+   instruments, so it is reconstructable in principle; last-trade
+   closes are stale/noisy on volatile days and would need validation.
 5. Stablecoin supply growth (DefiLlama total peggedUSD):
    7d/30d growth first crossing thresholds.
-6. ETF flows: no keyless full history. Farside is an HTML table
-   behind UA blocking (scrape, not an API); the one keyless API
-   found (xoomar) starts 2026-08-20, 3 funds = data gap.
+6. ETF flows: tested separately, see plan.md (TFTC keyless JSON
+   from 2024-01-11; first inflow after >=5 outflow sessions 25.0%
+   (2/8); 5-session cum >$500M 42.9% (6/14); streak 3 sessions
+   53.3% (8/15), 5 sessions 63.6% (7/11), missed +11.8%; no true
+   holdout). Not implemented in this script — its ETF section was
+   never built; Farside is Cloudflare-blocked from this VM.
 7. Exchange netflows + active addresses (CoinMetrics community
    FlowInExUSD/FlowOutExUSD/AdrActCnt, lagged 1d): net outflow
    spikes, active-address spikes.
@@ -424,13 +432,15 @@ def main():
                 cond[i] = act[i] > mult * st.mean(prev)
         add(f"active addresses >{mult:g}x 30d mean", first_cross(cond))
 
-    print("\n== Data gaps ==")
-    print("ETF flows: no keyless full history (Farside HTML behind UA "
-          "blocking; xoomar API starts 2026-08-20, 3 funds).")
-    print("Put-call skew: no keyless history (Deribit expired "
-          "instruments not served).")
-    print("OI/liquidations: Gate only, 2023-10-11+; Binance OI API "
-          "451, Bybit 403.")
+    print("\n== Data gaps / corrections (Dec 7, see plan.md) ==")
+    print("ETF flows: tested separately on TFTC (2024-01-11+); best "
+          "cell streak 5 sessions 63.6% (7/11), missed +11.8%.")
+    print("Put-call skew: no ready keyless series; Deribit chart data "
+          "serves expired instruments, reconstructable in principle, "
+          "needs validation (last-trade closes stale/noisy).")
+    print("OI/liquidations in this script: Gate only, 2023-10-11+; "
+          "Binance Vision dumps from 2020-09-01 give 1d OI <-10% "
+          "29.6% (8/27), best n>=20 cell 38.5%.")
 
     print("\n== Ranked by conf28 (n>=10) ==")
     ranked = sorted(

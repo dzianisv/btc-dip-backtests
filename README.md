@@ -18,7 +18,7 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 | Что сработало | Цифры | Роль |
 |---|---|---|
 | Неделя закрылась в нижней трети диапазона при падении → новый минимум за 28 дней | 87.4%, n=87 | Запрет одной суммы |
-| День закрылся в нижней трети → новый минимум за 28 дней | 91.9% при базе 88.2% | Раннее предупреждение, ждать пятницу |
+| День закрылся в нижней трети → новый минимум за 28 дней | 91.9% при базе 88.2% (раунд 12, история; ещё один минимум после напечатанного — 47.1%, 8/17) | Раннее предупреждение, ждать пятницу |
 | Фандинг долго был отрицательным и перешёл в плюс → цена выше через 30 дней | 72.5%, n=109; новый минимум сначала в 97.2% | Внимание: дно близко, не вход |
 | Неделя в верхней трети и биткоин дешёвый по стоимости держателей → нет нового минимума, через 4 недели цена выше | 72.7% Binance, n=11; 60.9% Bitstamp, n=23; пропущено +10.4% | Подтверждение входа, выборка маленькая |
 | Суммарный объём покупок за 17 часов вдвое выше ожидаемого → нет нового минимума за 72 часа и цена выше | 65.2%, n=66 | Кандидат, ещё не live |
@@ -28,7 +28,7 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 
 ### Что не сработало
 
-Премия Coinbase около 48%; один час объёма больше 2× — 42.7%; день в верхней трети — 40.4%; RSI и MACD как фильтры не улучшают сигналы; комбинации не дают выше 60% при n≥20; брутфорс 4 060 комбинаций не нашёл хорошего набора; комбинации с LTH — 0 из 54; индекс страха и жадности: лучший порог ниже 15 даёт нет нового минимума за 28 дней и цену выше через месяц только в 39.1% случаев (9/23), хуже базы падения 40.5%. Новые идеи раунда 28 — объём и доля Coinbase, сброс открытого интереса, ликвидации, DVOL, рост стейблкоинов, оттоки с бирж — ни одна не даёт 60% при n≥20; лучшие ячейки 61.5% при n=13 каждая (рост стейблкоинов за 30 дней больше 2% и дневной объём Coinbase больше 3×).
+Премия Coinbase около 48%; один час объёма больше 2× — 42.7%; день в верхней трети — 40.4%; RSI и MACD как фильтры не улучшают сигналы; комбинации не дают выше 60% при n≥20; брутфорс 4 060 комбинаций не нашёл хорошего набора; комбинации с LTH — 0 из 54; индекс страха и жадности: лучший порог ниже 15 даёт нет нового минимума за 28 дней и цену выше через месяц только в 39.1% случаев (9/23), хуже базы падения 40.5%. Новые идеи раунда 28 — объём и доля Coinbase, сброс открытого интереса, ликвидации, DVOL, рост стейблкоинов, оттоки с бирж — ни одна не даёт 60% при n≥20; лучшие ячейки 61.5% при n=13 каждая (рост стейблкоинов за 30 дней больше 2% и дневной объём Coinbase больше 3×). Потоки ETF (раунд 28, TFTC с 2024-01-11): первый приток после ≥5 сессий оттоков — 25.0% (2/8), сумма за 5 сессий больше $500M — 42.9% (6/14), стрик притоков 3 сессии — 53.3% (8/15), 5 сессий — 63.6% (7/11), пропущено +11.8%: кандидат, а не сигнал, настоящего holdout нет — вся история с 2024 года. Сброс открытого интереса на длинной истории Binance (дампы Binance Vision с 2020-09-01): падение OI за день больше 10% — 29.6% (8/27), лучшая ячейка с n≥20 — 38.5%: семья мертва не из-за малой выборки.
 
 ## Полная таблица гипотез: аудит
 
@@ -48,6 +48,10 @@ Every script is stdlib-only Python 3, keyless, and downloads its own data
 | Индекс страха и жадности впервые ниже 15 при падении → покупаем по экстремальному страху → нет нового минимума за 28 дней и цена выше через месяц | 39.1% (9/23); цена выше через месяц 65.2%, но медиана +90д −9.2% | 23 | +2.4% за 30д | +0.8% (n=23) |
 | Предложение стейблкоинов выросло больше чем на 2% за 30 дней при падении → покупаем по притоку ликвидности → нет нового минимума за 28 дней и цена выше через месяц | 61.5% (8/13); после 2023 66.7% (4/6) | 13 | +7.0% за 30д | +7.8% (n=13) |
 | Дневной объём Coinbase больше 3× среднего за 30 дней и день закрылся вверх при падении → покупаем по американскому объёму → нет нового минимума за 28 дней и цена выше через месяц | 61.5% (8/13); после 2023 66.7% (2/3) | 13 | +12.8% за 30д | +12.2% (n=13) |
+| Первый приток ETF после ≥5 сессий оттоков → покупаем по возврату институциональных денег → нет нового минимума за 28 дней и цена выше через месяц | 25.0% (2/8) | 8 | +4.5% за 30д | +2.3% (n=8) |
+| Сумма притоков ETF за 5 сессий впервые больше $500M → покупаем по крупному притоку → нет нового минимума за 28 дней и цена выше через месяц | 42.9% (6/14) | 14 | +4.9% за 30д | +8.8% (n=14) |
+| Стрик притоков ETF 3 сессии подряд → покупаем по подтверждённому притоку → нет нового минимума за 28 дней и цена выше через месяц | 53.3% (8/15) | 15 | +4.2% за 30д | +7.2% (n=15) |
+| Стрик притоков ETF 5 сессий подряд → покупаем по долгому притоку → нет нового минимума за 28 дней и цена выше через месяц | 63.6% (7/11) | 11 | +4.5% за 30д | +11.8% (n=11) |
 | **Фильтры RSI и MACD** |  |  |  |  |
 | Фандинг перешёл из минуса в плюс и RSI < 30 → покупаем только с этим подтверждением → цена выше через месяц | 62.5% (5/8) | 8 | +1.1% за 30д | +1.9% (n=8) |
 | Фандинг перешёл из минуса в плюс и RSI < 35 → покупаем только с этим подтверждением → цена выше через месяц | 66.7% (10/15) | 15 | +2.7% за 30д | +3.5% (n=15) |
@@ -296,14 +300,15 @@ combos by 1-4pp.
 Threshold sensitivity (`scripts/threshold_sensitivity.py`, round 25):
 the five formerly-untested live choices, all verdicts keep current.
 Hyperliquid hourly capitulation proxy >=24h negative: win30 73.7%
-(14/19, 7 clusters, HL 2023-05..2026-12), 12h = base rate, 36/48h
-n=7/3. Premium streak trigger: strict72 40.1% at 3h (604/1507),
+(14/19, 7 clusters, HL 2023-05..2026-12), new low first in 100%
+of cases — attention, not entry; 12h = base rate, 36/48h n=7/3. Premium streak trigger: strict72 40.1% at 3h (604/1507),
 44.5% at 12h, 46.0% at 24h, but conf28/win30 flat-to-worse and
 missed growth +12.1% -> +15.7%. Knife gate: MA leg never binds in
 OR; gate-free loc-only 87.5% vs current 87.4% Binance — gate trades
 recall for fewer alerts, no precision gain; -5% OR dominates coverage
 at flat precision inside noise. Value-zone thresholds largely
 untestable at n=11/23; MVRV and price/realized checks near-duplicate.
+Zone >=2/4 is approximately MVRV<1.0 alone (same signal dates on Binance).
 Cross max age 48h: no outcome decay 0-72h, 48h is outage knee.
 
 Volume duration (`scripts/volume_duration.py`, round 26): every
@@ -338,15 +343,27 @@ New ideas (`scripts/new_ideas.py`, round 28; plan, hypotheses and
 full results in [`plan.md`](plan.md)): Coinbase volume/share
 daily+hourly, Gate OI reset + long liquidations (2023-10+ only),
 Deribit DVOL, DefiLlama stablecoin supply, CoinMetrics exchange
-netflows/active addresses. Nothing clears 60% conf28 with n>=20.
+netflows/active addresses, ETF flows (TFTC, from 2024-01-11).
+Nothing clears 60% conf28 with n>=20.
 Best cells 61.5% at n=13 each: stablecoin supply +2%/30d
 (holdout 66.7% 4/6) and Coinbase daily volume >3x 30d mean up day
-(holdout 66.7% 2/3) — candidates, not signals. Coinbase hourly
-share >1.5x 48.6% (34/70), net outflows 43-46%, liquidation
-flush 34.8%/20.0%, DVOL cross 80 20.0%. Data gaps: ETF flows
-(no keyless full history; Farside HTML behind UA blocking,
-xoomar API from 2026-08-20, 3 funds), put-call skew (no keyless
-history). No live change.
+(holdout 66.7% 2/3) — candidates, not signals. ETF flows (TFTC,
+from 2024-01-11, entry lagged 1 day): first inflow after >=5
+outflow sessions 25.0% (2/8); 5-session cumulative flow first
+cross >$500M 42.9% (6/14), >$1B 33.3% (3/9); inflow streak 3
+sessions 53.3% (8/15), 5 sessions 63.6% (7/11), missed +11.8% —
+late-confirmation candidate, same class as interest-returned;
+no true holdout (all history is 2024+). OI reset checked on the
+long Binance history too: Binance Vision daily metrics dumps from
+2020-09-01 give 1-day OI drop <-10% 29.6% (8/27), best n>=20 cell
+38.5% — the family is dead on a proper sample, not on thin n
+(Gate 45.5%, 5/11). Coinbase hourly share >1.5x 48.6% (34/70),
+net outflows 43-46%, liquidation flush 34.8%/20.0%, DVOL cross 80
+20.0%. Put-call skew: no ready keyless series, but Deribit chart
+data serves expired instruments, so skew is reconstructable in
+principle; last-trade closes are stale/noisy exactly on volatile
+days, so that reconstruction would need its own validation before
+any number could be quoted. No live change.
 
 ## RSI / MACD as entry filters (`scripts/rsi_macd.py`)
 
@@ -430,6 +447,17 @@ python3 scripts/volume_bounce_chart.py # Dec 4-7 2026 hourly taker-buy volume au
   above-baseline streaks. Monthly dumps from data.binance.vision.
 - `premium_volume.py` — Coinbase premium streaks and Binance taker-buy
   volume spikes, hourly.
+- `threshold_sensitivity.py` — threshold sensitivity (round 25):
+  Hyperliquid capitulation proxy, premium streak trigger, knife gate,
+  value-zone thresholds, capitulation cross max age.
+- `volume_duration.py` — volume-spike duration 1–72h (round 26),
+  consecutive runs and cumulative windows.
+- `fear_greed.py` — Fear & Greed index thresholds, exits, filters
+  (round 27, alternative.me).
+- `new_ideas.py` — new ideas (round 28): Coinbase volume/share, OI
+  reset, liquidations, DVOL, stablecoins, ETF flows, exchange netflows.
+- `cost_basis_chart.py` — price vs realized / LTH / STH holder cost
+  basis, last 180 days.
 
 ## Definitions
 
@@ -446,7 +474,7 @@ python3 scripts/volume_bounce_chart.py # Dec 4-7 2026 hourly taker-buy volume au
 
 Binance spot/funding (data-api.binance.vision, data.binance.vision dumps),
 Bitstamp public API, Coinbase Exchange public API, CoinMetrics community,
-Bitview. Every request sends a non-default User-Agent; bare urllib UA is
+Bitview, DefiLlama, Deribit, Gate.io, alternative.me, TFTC. Every request sends a non-default User-Agent; bare urllib UA is
 403-blocked by several of these endpoints.
 
 ## Caveats
