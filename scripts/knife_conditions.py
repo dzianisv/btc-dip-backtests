@@ -136,6 +136,61 @@ def another_low(days, sel, label):
               f"(n90={len(r90)})")
 
 
+def wilson_ci(k, n, z=1.96):
+    """Wilson 95% interval for k/n, in percent."""
+    import math
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n
+    d = 1 + z * z / n
+    c = p + z * z / (2 * n)
+    m = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return ((c - m) / d * 100, (c + m) / d * 100)
+
+
+def first_in_cluster(days, sel, label):
+    """First-in-cluster another-low rate: sel is knife weeks where the
+    early low already printed. Cases whose Friday closes are <56 days
+    apart (chained) share overlapping 28-day outcome windows and belong
+    to the same fall — count only the first case per cluster. The pooled
+    rate double-counts such repeats (e.g. the 2018 bear market
+    contributed 13 first-knife weeks in one gate episode). The rate is
+    conditional on the early low having printed in days 1-7 and the
+    fall surviving to day 8."""
+    closes = [d[3] for d in days]
+    lows = [d[2] for d in days]
+    s = [w for w in sel if w["i"] + 28 < len(days)]
+    if not s:
+        print(f"{label}: n=0")
+        return
+    cl = []
+    prev = None
+    for w in s:
+        if prev is None or (w["fri"] - prev).days > 56:
+            cl.append(w)
+        prev = w["fri"]
+    hits, und, r30, r90 = [], [], [], []
+    for w in cl:
+        early = min(w["lo"], min(lows[w["i"] + 1:w["i"] + 8]))
+        later = min(lows[w["i"] + 8:w["i"] + 29])
+        hit = later < early
+        hits.append(hit)
+        if hit:
+            und.append(later / early - 1)
+        if w["i"] + 30 < len(days):
+            r30.append(closes[w["i"] + 30] / w["close"] - 1)
+        if w["i"] + 90 < len(days):
+            r90.append(closes[w["i"] + 90] / w["close"] - 1)
+    k = sum(hits)
+    lo, hi = wilson_ci(k, len(cl))
+    print(f"{label} first-in-cluster n={len(cl)} "
+          f"another-low days 8-28 {k / len(cl) * 100:.1f}% ({k}/{len(cl)}) "
+          f"Wilson 95% {lo:.1f}-{hi:.1f}%  "
+          f"median undershoot {st.median(und) * 100:.1f}% "
+          f"(n={len(und)})  median +30d "
+          f"{st.median(r30) * 100:+.1f}%  +90d {st.median(r90) * 100:+.1f}%")
+
+
 def lump_vs_dca(days, sel, label):
     """Lump at Friday close vs 5 weekly tranches (days 0,7,14,21,28),
     value at +90d and +180d, cash at par. Median and DCA win share."""
@@ -218,6 +273,10 @@ def analyse(name, days, cm, puell, sip):
     lump_vs_dca(days, [w for w in firsts if w["dd"] <= -0.50],
                 "  knife depth<=-50%")
     lump_vs_dca(days, deep_early, "  depth<-45% + early low")
+
+    print("-- 8. first-in-cluster another-low (Dec 13, 2026 correction) --")
+    first_in_cluster(days, early, "  early-low cases:")
+    first_in_cluster(days, deep_early, "  depth<-45% + early low:")
 
 
 def main():

@@ -181,7 +181,7 @@ Knife probability by condition (`scripts/knife_conditions.py`,
 Depth, duration and cheapness barely move the rate. What moves it:
 whether the predicted low already printed. 87.4% is "a new low
 within 28 days", and in 60 of 87 cases it prints in the first week;
-once it has printed, ANOTHER low in days 8–28 is 53.3% — a coin flip.
+once it has printed, ANOTHER low in days 8–28 is first-in-cluster 47.1% (8/17), 37.5% (3/8) deep — a coin flip (Wilson 95% 26–69% / 14–69%). The rate is conditional on the early low having printed in days 1–7 and the fall surviving to day 8.
 
 | Условие | Вероятность нового минимума | n | Медиана +30д |
 |---|---|---|---|
@@ -202,9 +202,9 @@ once it has printed, ANOTHER low in days 8–28 is 53.3% — a coin flip.
 | Биткоин дешёвый, зона ≥2/4 | 77.8% (7/9) | 9 | +7.3% |
 | Цена ниже стоимости LTH | 75.0% (6/8) | 8 | +8.9% |
 | **Минимум уже напечатался** |  |  |  |
-| Ещё один минимум, дни 8–28 | 53.3% (32/60) | 60 | +2.0% |
-| Ещё один минимум, дни 8–56 | 62.7% (37/59) | 59 | +2.1% |
-| Глубина <−45% и минимум был, дни 8–28 | 60.9% (14/23) | 23 | +2.2% |
+| Ещё один минимум, дни 8–28, первый в каждом падении | 47.1% (8/17) | 17 | +7.4% |
+| Ещё один минимум, дни 8–56, первый в каждом падении | 52.9% (9/17) | 17 | +7.4% |
+| Глубина <−45% и минимум был, дни 8–28, первый в каждом падении | 37.5% (3/8) | 8 | +15.4% |
 
 ![Вероятность нового минимума при закрытии недели в нижней трети, по условиям](charts/knife_probabilities.png)
 
